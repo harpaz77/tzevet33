@@ -114,7 +114,7 @@
     action.then(function (res) {
       submit.disabled = false;
       if (res.error) {
-        show(translateError(res.error.message), 'err');
+        show(translateError(res.error.message) + ' | ' + res.error.message, 'err');
         return;
       }
       if (signupMode && !(res.data && res.data.session)) {
