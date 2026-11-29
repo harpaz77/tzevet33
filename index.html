@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>כניסה - צוות 33</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#ffffff; --fg:#1d2330; --muted:#6b7280; --accent:#0b7a4b; --err:#b42318; --line:#d6d9e0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family: system-ui, "Segoe UI", Arial, sans-serif; font-size:16px; }
+  main { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px)); }
+  .card { width:100%; max-width:380px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; font-size:14px; }
+  label { display:block; margin:12px 0 6px; font-size:14px; }
+  input { width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:8px; direction:ltr; text-align:left; }
+  button { width:100%; margin-top:16px; padding:12px; font-size:16px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); margin-top:8px; }
+  button:disabled { opacity:.6; cursor:default; }
+  .msg { margin-top:12px; font-size:14px; min-height:20px; }
+  .msg.err { color:var(--err); }
+  .msg.ok { color:var(--accent); }
+  .hint { color:var(--muted); font-size:12px; margin-top:16px; }
+</style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>צוות 33</h1>
+    <p class="sub" id="mode-sub">כניסה לחשבון האישי שלך</p>
+
+    <form id="form" novalidate>
+      <label for="email">כתובת מייל</label>
+      <input id="email" type="email" autocomplete="email" required>
+
+      <label for="password">סיסמה</label>
+      <input id="password" type="password" autocomplete="current-password" required minlength="8">
+
+      <button type="submit" id="submit">כניסה</button>
+      <button type="button" class="secondary" id="toggle">אין לי חשבון, הרשמה</button>
+      <button type="button" class="secondary" id="reset">שכחתי סיסמה</button>
+    </form>
+
+    <div class="msg" id="msg" role="status"></div>
+    <p class="hint">הנתונים שלך פרטיים ונגישים רק לך, אחרי הכניסה.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://amjbbofvylgtchglaohv.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_xQydqqIbjfKpxviCcDe3gA_NdUwwgDM';
+  var APP_PAGE = 'app.html';
+
+  var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var signupMode = false;
+
+  var form = document.getElementById('form');
+  var email = document.getElementById('email');
+  var password = document.getElementById('password');
+  var submit = document.getElementById('submit');
+  var toggle = document.getElementById('toggle');
+  var reset = document.getElementById('reset');
+  var msg = document.getElementById('msg');
+  var sub = document.getElementById('mode-sub');
+
+  function show(text, kind) {
+    msg.textContent = text || '';
+    msg.className = 'msg ' + (kind || '');
+  }
+
+  function setMode(signup) {
+    signupMode = signup;
+    submit.textContent = signup ? 'הרשמה' : 'כניסה';
+    toggle.textContent = signup ? 'יש לי חשבון, כניסה' : 'אין לי חשבון, הרשמה';
+    sub.textContent = signup ? 'פתיחת חשבון אישי חדש' : 'כניסה לחשבון האישי שלך';
+    password.setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+    show('');
+  }
+
+  // בדיקה אם כבר מחובר
+  client.auth.getSession().then(function (res) {
+    if (res.data && res.data.session) {
+      window.location.replace(APP_PAGE);
+    }
+  });
+
+  toggle.addEventListener('click', function () { setMode(!signupMode); });
+
+  reset.addEventListener('click', function () {
+    var address = email.value.trim();
+    if (!address) { show('כתוב קודם את כתובת המייל שלך.', 'err'); return; }
+    client.auth.resetPasswordForEmail(address).then(function (res) {
+      if (res.error) { show('לא הצלחנו לשלוח מייל לאיפוס. נסה שוב מאוחר יותר.', 'err'); }
+      else { show('אם הכתובת רשומה, נשלח אליה קישור לאיפוס סיסמה.', 'ok'); }
+    });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var address = email.value.trim();
+    var pass = password.value;
+    if (!address || !pass) { show('יש למלא מייל וסיסמה.', 'err'); return; }
+    if (signupMode && pass.length < 8) { show('הסיסמה צריכה להכיל לפחות 8 תווים.', 'err'); return; }
+
+    submit.disabled = true;
+    show(signupMode ? 'יוצר חשבון...' : 'נכנס...');
+
+    var action = signupMode
+      ? client.auth.signUp({ email: address, password: pass })
+      : client.auth.signInWithPassword({ email: address, password: pass });
+
+    action.then(function (res) {
+      submit.disabled = false;
+      if (res.error) {
+        show(translateError(res.error.message), 'err');
+        return;
+      }
+      if (signupMode && !(res.data && res.data.session)) {
+        show('החשבון נוצר. בדוק את המייל שלך ולחץ על קישור האישור, ואז התחבר.', 'ok');
+        setMode(false);
+        return;
+      }
+      window.location.replace(APP_PAGE);
+    });
+  });
+
+  function translateError(text) {
+    text = (text || '').toLowerCase();
+    if (text.indexOf('invalid login') !== -1) return 'מייל או סיסמה שגויים.';
+    if (text.indexOf('already registered') !== -1 || text.indexOf('already exists') !== -1) return 'כבר קיים חשבון עם המייל הזה. נסה להתחבר.';
+    if (text.indexOf('weak') !== -1 || text.indexOf('known to be weak') !== -1) return 'הסיסמה חלשה מדי. בחר סיסמה ארוכה וייחודית.';
+    if (text.indexOf('rate limit') !== -1 || text.indexOf('too many') !== -1) return 'נוסו יותר מדי פעמים. נסה שוב בעוד כמה דקות.';
+    if (text.indexOf('email not confirmed') !== -1) return 'יש לאשר את המייל לפני הכניסה.';
+    return 'הייתה שגיאה. נסה שוב.';
+  }
+})();
+</script>
+</body>
+</html>

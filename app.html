@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מרכז פיקוד רחפנים</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#e9eeee;--surface:#f7faf9;--ink:#14272b;--mute:#5d7074;--line:#c5d1d1;--accent:#0b7a85;--accent-ink:#fff;--warn:#c2410c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b1e;--surface:#17282c;--ink:#e6f0f0;--mute:#93aaae;--line:#2a4046;--accent:#3cc4d1;--accent-ink:#06191c;--warn:#fb923c}}
+:root[data-theme="dark"]{--bg:#0f1b1e;--surface:#17282c;--ink:#e6f0f0;--mute:#93aaae;--line:#2a4046;--accent:#3cc4d1;--accent-ink:#06191c;--warn:#fb923c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Heebo',Arial,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.1}
+.date{color:var(--mute);font-size:14px;margin-top:4px}
+.status{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.chip b{font-weight:700}
+.chip.alert b{color:var(--warn)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:150px;padding:16px;text-align:right;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--accent)}
+.tile:active{transform:scale(.98)}
+.tile:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tile.wide{grid-column:1/-1;min-height:130px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tile.wide .sub{color:inherit;opacity:.85}
+.tile svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile .name{font-size:22px;font-weight:700;margin:10px 0 2px}
+.sub{font-size:14px;color:var(--mute)}
+.tile.add{border-style:dashed;background:transparent;color:var(--mute);align-items:center;justify-content:center;grid-column:1/-1;min-height:70px;cursor:default}
+#view{display:none}
+.btn{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 16px;cursor:pointer}
+.empty{margin-top:20px;padding:28px 20px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--mute)}
+.empty h2{margin:0 0 6px;color:var(--ink);font-size:22px}
+.wk{display:block;margin:14px 0}
+.wk-mh{font-weight:700;font-size:18px;margin:18px 0 8px;color:var(--ink)}
+.wk-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-bottom:6px}
+.wk button{font:inherit;font-size:14px;padding:7px 0;border:1px solid #d5e0e0;background:#ffffff;color:#14272b;border-radius:10px;cursor:pointer}
+.wk button.has{border:2px solid #0b7a85}
+.wk button.now{outline:2px solid var(--warn);outline-offset:1px}
+.wk button.sel{font-weight:900;box-shadow:inset 0 0 0 1px #14272b}
+.det{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.det h2{margin:0 0 8px;font-size:22px}
+.det details{border-top:1px solid var(--line);padding:10px 0}
+.det summary{cursor:pointer;font-weight:700}
+.det p{white-space:pre-wrap;margin:8px 0 0}
+.det textarea{width:100%;min-height:160px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.legend{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+.tabs button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gnt-week{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.gnt-week summary{cursor:pointer;font-weight:700}
+.gnt-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.gnt-table th,.gnt-table td{border:1px solid var(--line);padding:6px;text-align:right;vertical-align:top}
+@media (max-width:420px){h1{font-size:25px}.tile .name{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+
+#gnt{--fg:var(--ink);--head:var(--surface);--acc:var(--accent)}
+#gnt .sc-tabs,#gnt .sc-subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px;direction:rtl}
+#gnt .sc-stab{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+#gnt .sc-stab.sc-on{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent);font-weight:700}
+#back{margin-right:auto;margin-left:0;display:block;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#gnt .sc-pager{display:flex;gap:8px;margin:8px 0;direction:rtl}
+#gnt .sc-pager a{padding:6px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none}
+#gnt .sc-pager a.sc-on{border-color:var(--accent);font-weight:700}
+#gnt .sc-weeks{direction:rtl;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+#gnt a.sc-wk{display:block;direction:rtl;padding:12px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);line-height:1.8;text-align:right}
+#gnt .sc-wk div{font-size:14px}
+#gnt .sc-wk .sc-t-n{font-size:17px}
+#gnt .sc-tile{margin:6px 0 16px;line-height:1.9}
+#gnt .sc-tile div{font-size:16px}
+#gnt .sc-t-n{color:#8b5cf6;font-weight:700;font-size:20px}
+#gnt .sc-t-t{color:#22c55e;font-weight:700}
+#gnt .sc-t-f{color:#f97316}
+#gnt .sc-t-h{color:#ef4444}
+#gnt .sc-back{display:inline-block;margin:4px 0 10px;color:var(--accent);text-decoration:none;font-weight:700}
+#gnt .sc-wrap{overflow-x:auto}
+#gnt .sc-wrap table{width:100%;border-collapse:collapse;direction:rtl;min-width:560px;margin-bottom:6px}
+#gnt .sc-wrap th,#gnt .sc-wrap td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:right;white-space:pre-line}
+#gnt .sc-wrap th{background:var(--surface);font-weight:700}
+#gnt .sc-label{background:var(--surface);font-weight:700;width:86px}
+#gnt .sc-em{color:var(--mute)}
+#gnt .sc-note{font-size:13px;color:var(--mute);margin:4px 0 8px}
+#gnt #sc h2{font-size:18px;margin:22px 0 6px}
+#gnt #sc h3{font-size:14px;margin:14px 0 6px;color:var(--mute)}
+#gnt #sc ul{margin:4px 0 8px;padding-inline-start:20px}
+#gnt .sc-gap{display:flex;gap:8px;align-items:stretch;direction:rtl;margin:6px 0}
+#gnt .sc-gtxt{flex:1 1 50%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+#gnt .sc-garr{align-self:center;font-size:18px;color:var(--mute)}
+#gnt .sc-sol{flex:1 1 50%;min-height:42px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;outline:none}
+#gnt .sc-sol:focus{border-style:solid;border-color:var(--accent)}
+#gnt .sc-sol:empty:before{content:attr(data-ph);color:var(--mute)}
+#gnt td[contenteditable],#gnt li[contenteditable]{outline:none}
+#gnt td[contenteditable]:focus,#gnt li[contenteditable]:focus{background:var(--surface)}
+#gnt .sc-tb{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0;direction:rtl}
+#gnt .sc-tbb{font:inherit;min-width:36px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+#gnt .sc-tbc{width:36px;height:34px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+#gnt .sc-app{outline:none;min-height:40px}
+#gnt .sc-st{font-size:13px;color:var(--mute);margin:4px 0}
+#gnt .sc-nav{display:flex;gap:8px;direction:ltr;justify-content:flex-start;margin:6px 0 4px}
+#gnt .sc-small{font:inherit;font-size:14px;padding:6px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;cursor:pointer}
+#gnt .sc-quiet{background:transparent;color:var(--mute);border-color:var(--line);font-size:13px}
+#gnt .sc-ttl{font-size:22px;margin:8px 0 4px}
+#gnt .sc-eb{margin-top:28px;border-top:1px solid var(--line);padding-top:10px;direction:rtl}
+#gnt .sc-bigs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#gnt .sc-big{min-height:110px;padding:16px;text-align:right;font:inherit;font-size:19px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer}
+#gnt .sc-big:hover{border-color:var(--accent)}
+#gnt .sc-pg{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+#gnt .sc-pg.sc-on{border-color:var(--accent);font-weight:700}
+#gnt button.sc-wk{display:block;width:100%;font:inherit;text-align:right;direction:rtl;padding:12px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;line-height:1.8}
+.pk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;direction:rtl}
+.pk-tile{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px;text-align:right;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;cursor:pointer;overflow:hidden;min-width:0;transition:transform .15s}
+.pk-tile:active{transform:scale(.97)}
+.pk-tile svg{width:22px;height:22px;stroke:var(--c);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pk-tile .pk-n{font-weight:700;font-size:14px;line-height:1.25}
+.pk-tile .pk-d{font-size:11px;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.pk-wide{grid-column:1/-1;aspect-ratio:auto;min-height:96px;flex-direction:row;align-items:center;background:var(--c);color:#fff;border:none}
+.pk-wide .pk-n{font-size:17px}
+.pk-wide .pk-d{color:#fff;opacity:.9;-webkit-line-clamp:1}
+.pk-wide svg{stroke:#fff}
+.navbtn{display:block;width:max-content;margin:0 0 12px auto}
+.topnav{display:flex;gap:8px;direction:ltr;justify-content:flex-start;margin:10px 0 12px}
+.topnav button{font:inherit;width:40px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer;font-size:17px;padding:0}
+.topnav button:hover{border-color:var(--accent)}
+.topnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pk-box{min-height:76px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:4px;white-space:pre-wrap;line-height:1.7;color:var(--ink);background:var(--surface);outline:none;text-align:right;overflow-wrap:anywhere}
+.pk-box:focus{border-color:var(--accent)}
+.pk-box .gh{color:var(--mute);opacity:.5}
+.pk-hd,.pk-rows{display:grid;grid-template-columns:1fr 24px 1fr;gap:6px;direction:rtl;align-items:center}
+.pk-hd{margin-top:14px;font-weight:700}
+.pk-hd>div:last-child{text-align:right}
+.pk-ach{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface);color:var(--ink);text-align:right;outline:none;line-height:1.6;overflow-wrap:anywhere}
+.pk-ach .gh{color:var(--mute);opacity:.5}
+.pk-ach:focus{border-color:var(--accent)}
+.pk-arr{align-self:center;text-align:center;color:var(--accent);font-size:18px}
+.pk-ways{min-height:0;margin-top:0}
+.hr-h{font-weight:700;margin:16px 0 6px}
+.hr-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:rtl}
+.hr-sq{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:6px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-top:4px solid #15803d;border-radius:10px;cursor:pointer;min-width:0;text-align:right}
+.hr-sq.on{border-color:var(--accent)}
+.hr-sn{font-size:12px;font-weight:700}
+.hr-sc{font-size:18px;font-weight:700;color:var(--accent)}
+.hr-panel{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:var(--surface)}
+.hr-ph{font-weight:700;margin-bottom:6px}
+.hr-en{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.hr-x{font:inherit;font-size:12px;border:1px solid var(--line);background:none;color:var(--mute);border-radius:6px;padding:2px 8px;cursor:pointer}
+.hr-sel{font:inherit;width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hr-chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.hr-chk label{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;cursor:pointer}
+.hr-lbl{font-size:13px;color:var(--mute);margin-top:10px}
+.hr-add{font:inherit;margin-top:12px;padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.hr-msg{color:var(--warn);font-size:13px;margin-top:6px}
+.hr-med{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);display:flex;flex-direction:column;gap:8px;min-height:150px}
+.hr-in{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.hr-tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.hr-tb td,.hr-tb th{border:1px solid var(--line);padding:6px;text-align:center}
+.hr-sum{font-weight:700;margin-top:6px;color:var(--accent)}
+.hr-ab{font-size:14px;margin-top:6px}
+.hr-day{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;background:var(--bg)}
+.hr-dh{font-weight:700;margin-bottom:4px}
+.hr-fin{font:inherit;margin-top:12px;margin-inline-start:8px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.hr-done{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.hr-scroll{overflow-x:auto;margin-top:6px}
+.hr-scroll .hr-tb{min-width:560px}
+.hr-tl{font-size:12px;line-height:1.5;margin-bottom:4px}
+.sd-scroll{overflow-x:auto;margin-top:8px;max-width:100%}
+.sd-grid{display:grid;grid-template-columns:56px repeat(6,minmax(76px,1fr));gap:3px;direction:rtl;font-size:11px;min-width:540px}
+.sd-h{font-weight:700;text-align:center;padding:1px 0;font-size:11px}
+.sd-rl{font-weight:700;padding-top:6px}
+.sd-cell{border:1px solid var(--line);border-radius:6px;padding:2px;min-height:44px;background:var(--surface);min-width:0}
+.sd-it{border:1px solid var(--line);border-right:3px solid var(--accent);border-radius:5px;padding:2px;margin-bottom:3px;min-width:0;cursor:grab}
+.sd-it .hr-in{font-size:11px;width:100%;padding:2px 4px;line-height:1.3}
+.sd-add{width:100%;border:1px dashed var(--line);border-radius:6px;background:none;color:var(--ink);font-size:16px;cursor:pointer}
+.sd-bank{border:1px dashed var(--line);border-radius:8px;padding:6px;min-height:70px;margin-top:6px;background:var(--surface)}
+.sd-trash{border:1px dashed var(--line);border-radius:8px;padding:10px;margin-top:6px;min-height:44px;text-align:center;color:var(--mute)}
+.sd-pick{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;background:var(--surface)}
+.sd-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px;direction:rtl}
+.sd-row .hr-in{grid-column:1/-1}
+.hr-iss{display:flex;gap:8px;align-items:center}
+.hr-ck{flex:0 0 28px;width:28px;height:28px;border:2px solid var(--accent);border-radius:6px;background:var(--surface);color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer;padding:0;line-height:1}
+.hr-ck.on{background:var(--accent);color:var(--accent-ink)}
+.hr-it{flex:1;min-width:0}
+.fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;direction:rtl}
+.fx-sq{min-height:150px;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:6px;padding:10px;overflow:hidden;text-align:right;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;cursor:pointer;min-width:0}
+.fx-sq.on{border-color:var(--accent)}
+.fx-n{font-weight:700;font-size:15px}
+.fx-c{font-size:12px;color:var(--mute)}
+.hr-gl{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:14px}
+.fx-lines{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0}
+.fx-line{font-size:12px;line-height:1.4;color:var(--ink);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-empty{color:var(--mute)}
+.fx-add{display:block;width:100%;font:inherit;font-size:17px;font-weight:700;margin-top:14px;padding:14px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.gp-card{border:1px solid var(--line);border-right:4px solid var(--c,#be123c);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--surface);display:flex;flex-direction:column;gap:4px;text-align:right}
+.gp-card .hr-x{align-self:flex-start;margin-top:4px}
+.gp-t{font-weight:700;font-size:16px}
+.gp-r{font-size:14px;color:var(--mute)}
+.gp-li{font-size:14px;color:var(--ink)}
+.hr-sub{font-size:13px;color:var(--mute);margin-top:6px}
+.sum-bar{display:block;width:100%;text-align:right;font:inherit;font-weight:700;font-size:15px;padding:10px 14px;margin-top:12px;border-radius:10px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+.sum-ta{min-height:320px;font-size:14px;line-height:1.7;white-space:pre-wrap;width:100%;box-sizing:border-box}
+.sum-ta,.hr-in.sum-ta{margin-top:8px}
+.sv-wrap{margin-top:10px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.sv-h{font-weight:700;font-size:16px;color:var(--accent);margin-top:10px}
+.sv-item{font-weight:700;font-size:15px;margin-top:8px}
+.sv-sub{font-size:14px;color:var(--mute);padding-inline-start:14px;line-height:1.6}
+.sv-hr{height:1px;background:var(--line);margin:6px 0}
+.sv-gap{height:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div id="home">
+  <header>
+   <div>
+    <h1>מרכז פיקוד רחפנים</h1>
+    <div class="date" id="date"></div>
+   </div>
+  </header>
+  <div class="status">
+   <span class="chip">משימות פעילות: <b id="c-gantt">0</b></span>
+   <span class="chip">שבועות במאגר: <b id="c-orders">0</b></span>
+   <span class="chip alert">פערי ציוד: <b id="c-gaps">0</b></span>
+   <span class="chip" id="sync" style="display:none"></span>
+  </div>
+  <div class="grid">
+   <button class="tile wide" data-go="gantt">
+    <svg viewBox="0 0 24 24"><path d="M3 5h9M7 12h12M5 19h8"/></svg>
+    <div><div class="name">גאנט</div><div class="sub">לוח זמנים ומשימות לפי ציר זמן</div></div>
+   </button>
+   <button class="tile" data-go="orders">
+    <svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h6"/></svg>
+    <div><div class="name">שבועות</div><div class="sub">פק״ש, משימות ומסרים לפי שבוע</div></div>
+   </button>
+   <button class="tile" data-go="training">
+    <svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5zM6 10.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-5.5"/></svg>
+    <div><div class="name">מאגר אימונים</div><div class="sub">תרחישים, תדריכים ותוכניות</div></div>
+   </button>
+   <button class="tile" data-go="gaps" style="grid-column:1/-1">
+    <svg viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4.5M12 17.5v.01"/></svg>
+    <div><div class="name">פערי ציוד</div><div class="sub">חוסרים, תקלות ומה צריך לבקש</div></div>
+   </button>
+   <button class="tile" data-go="people" style="grid-column:1/-1">
+    <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>
+    <div><div class="name">כוח אדם</div><div class="sub">אנשים, היסטוריה ומעקב לפי שבוע</div></div>
+   </button>
+   <div class="tile add"><span>+ בקרוב: תחומים נוספים יתווספו כאן</span></div>
+  </div>
+ </div>
+
+ <div id="view">
+  <div id="topnav"></div>
+  <div class="empty" id="gen"><h2 id="vt"></h2><p id="vp">המודול הזה עדיין ריק. בשיחה עם Claude נגדיר מה הוא צריך להכיל.</p></div>
+  <div id="gnt" style="display:none"><div id="sc"></div></div>
+  <div id="ord" style="display:none">
+   <h2 id="ordTitle" style="margin:16px 0 4px;font-size:24px">שבועות · <span id="yr"></span></h2>
+   <div class="wk" id="wk"></div>
+   <div class="det" id="det"></div>
+  </div>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// מתאם: מחליף את אחסון הארטיפקט בטבלת docs של סופאבייס, עם אותו ממשק בדיוק
+(function () {
+  var SUPABASE_URL = 'https://amjbbofvylgtchglaohv.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_xQydqqIbjfKpxviCcDe3gA_NdUwwgDM';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var cache = {};
+  var subs = [];
+  var uid = null;
+  var ready = null;
+
+  function notify() { subs.forEach(function (s) { s.fire(); }); }
+
+  function fetchAll() {
+    if (!uid) return Promise.resolve();
+    return sb.from('docs').select('path,data').then(function (res) {
+      if (res.error) { return; }
+      var next = {};
+      (res.data || []).forEach(function (r) { next[r.path] = r.data; });
+      cache = next;
+      notify();
+    });
+  }
+
+  function subscribe(match, makeSnap) {
+    return {
+      onSnapshot: function (ok, err) {
+        var s = { fire: function () { try { ok(makeSnap()); } catch (e) {} } };
+        subs.push(s);
+        ready.then(function () { s.fire(); });
+        return function () { subs = subs.filter(function (x) { return x !== s; }); };
+      }
+    };
+  }
+
+  function docRef(path) {
+    return {
+      path: path,
+      onSnapshot: function (ok, err) {
+        return subscribe(null, function () {
+          var has = Object.prototype.hasOwnProperty.call(cache, path);
+          return { exists: has, data: function () { return has ? cache[path] : undefined; } };
+        }).onSnapshot(ok, err);
+      },
+      get: function () {
+        return ready.then(function () {
+          var has = Object.prototype.hasOwnProperty.call(cache, path);
+          return { exists: has, data: function () { return has ? cache[path] : undefined; } };
+        });
+      },
+      set: function (obj) { return write(path, obj, false); },
+      update: function (obj) { return write(path, obj, true); }
+    };
+  }
+
+  function collectionRef(name) {
+    var prefix = name + '/';
+    return {
+      onSnapshot: function (ok, err) {
+        return subscribe(null, function () {
+          var docs = [];
+          Object.keys(cache).forEach(function (k) {
+            if (k.indexOf(prefix) === 0 && k.indexOf('/', prefix.length) === -1) {
+              var data = cache[k];
+              docs.push({ id: k.slice(prefix.length), data: function () { return data; } });
+            }
+          });
+          return { docs: docs };
+        }).onSnapshot(ok, err);
+      }
+    };
+  }
+
+  function write(path, obj, merge) {
+    var value = merge ? Object.assign({}, cache[path] || {}, obj) : obj;
+    cache[path] = value;
+    notify();
+    return sb.from('docs')
+      .upsert({ user_id: uid, path: path, data: value }, { onConflict: 'user_id,path' })
+      .then(function (res) {
+        if (res.error) { throw res.error; }
+        return res;
+      });
+  }
+
+  var db = {
+    doc: function (path) { return docRef(path); },
+    collection: function (name) { return collectionRef(name); }
+  };
+
+  ready = sb.auth.getSession().then(function (r) {
+    if (!r.data || !r.data.session) {
+      window.location.replace('index.html');
+      return null;
+    }
+    uid = r.data.session.user.id;
+    return fetchAll().then(function () {
+      setInterval(fetchAll, 15000);
+      window.addEventListener('focus', fetchAll);
+      return db;
+    });
+  });
+
+  window.claude = {
+    use: function (name) {
+      if (name !== 'db') return Promise.resolve(null);
+      return ready;
+    }
+  };
+})();
+</script>
+
+<script>
+var T={gantt:'גאנט',orders:'שבועות',training:'מאגר אימונים',gaps:'פערי ציוד',people:'כוח אדם'};
+var ganttDoc=null;
+var WEEK_OF={12:41,13:42,14:43,15:44,16:45,17:45,19:46,20:46,21:47,22:47,23:47,27:47,28:48,29:49,30:49,31:50};
+function slideFig(s){var f=mk('figure','');f.style.margin='0';var im=document.createElement('img');im.src=s[0];im.alt=s[1];im.loading='lazy';im.style.cssText='width:100%;border:1px solid var(--line);border-radius:10px;background:#fff';f.appendChild(im);f.appendChild(mk('figcaption','legend','עמוד '+s[2]+' · '+s[1]));return f}
+var SLIDES=[["/_blob/951ef223946740aa09c308c1f015979d","שער הגאנט",1],["/_blob/838f7cfd9a930a567aa7622f92444ffd","תהליך בניית הגאנט",2],["/_blob/b722aa30e87ebdcf811e965705c9036a","הנחות מוצא",3],["/_blob/d70b38d78df59446a5018c6bf530ccfa","נושאי עיסוק",4],["/_blob/0ae351d28c0f919f5f08f0d46e11585c","כח אדם | מבנה וארגון",5],["/_blob/835c8147c22ed3ff819323f78949fd5a","נגזרות מופעים - כח אדם | מבנה וארגון",6],["/_blob/95eb4ba68fa0700309b3c78eb3cb0477","כשירויות",7],["/_blob/b5370422e8ffaa50e8019a1e19b6a1c2","נגזרות מופעים - כשירויות",8],["/_blob/852744c3742c2b8ab05aa6df58e8f7a5","ידע ולקחי המלחמה | אמל״ח",9],["/_blob/d3b0b95e083b47ddbb501a677d1a5eb6","נגזרות מופעים - ידע ולקחי המלחמה",10],["/_blob/256370d39273f1e519679d020c08b0f9","סקירה - גאנט אוק דצמבר",11],["/_blob/581b5b3ad2e6461c5994b76d50b079c1","שבוע 41 - העלאת כשירות ייעודית",12],["/_blob/5896426d5006004a5f3ebc84156c1640","שבוע 42 - מבצעי",13],["/_blob/05e5373357ca79e1be74a5b5eb960f93","שבוע 43 - הסמכות",14],["/_blob/8647c8c180e8f2cd980a9e2c879b39bf","שבוע 44 - עלית אגמית",15],["/_blob/75f024233b5b3bb98871792ac4bc1ba9","שבוע 45 - מרימים משקפת",16],["/_blob/a68b23ba7ec4d43990fc90442620f8fc","שבוע 45 - הישגים ולוז",17],["/_blob/8387860b4b772892b808ea9846250e38","פערים עד כאן",18],["/_blob/ce1c95d75c48fb9d066305ed59a46a81","שבוע 46 - מבצעי",19],["/_blob/49dc71d85f64f3369552d56785c20f65","שבוע 46 - לוז יומי",20],["/_blob/5d582aa41136ff6e29a899406c1064b5","שבוע 47 - הקמת חוליות ייעודיות",21],["/_blob/339c7ceb519a5bcd8babf1b30aa96d32","שבוע 47 - חוליית בזלת",22],["/_blob/84dc16a32d519983c58b6f02173c1bca","שבוע 47 - דרישות מעטפת",23],["/_blob/6b1033062c6d5bf1da55a9e2351cde40","פערי הסמכות חוליות ייעודיות צוות 33",24],["/_blob/5d0d4894bcc24f29e4a103efe6f21eeb","סיורים יום ב",25],["/_blob/5e63bf3afd7321ecd416118ccb3d6c65","סקירה - גאנט אוק דצמבר (47-53)",26],["/_blob/dcc65b21ad1a6192853e33f73dea95ae","שבוע 47 - מעודכן הקמת גלבוע | ביקור מז״י",27],["/_blob/b868f46c8ecb4294494af83a8fb2895a","שבוע 48 - רגילה יחידתית",28],["/_blob/5aa255030cc1f0c47ecc5d08d3cc441f","שבוע 49",29],["/_blob/59abc8e50e1b403a5345f2058cd32cd5","שבוע 49 - דרישות לוגיסטיות",30],["/_blob/5fca18af3e1c672e87047badff6ab7b0","שבוע 50",31],["/_blob/cb07c2d1e9e54932db49c4dae1488e28","שבוע גנרי - מימוש השגים נדרשים",32]];
+function paint(d){
+ ['gantt','gaps'].forEach(function(k){document.getElementById('c-'+k).textContent=(d&&d[k])||0});
+}
+function counts(){
+ try{paint(JSON.parse(localStorage.getItem('drone-counts')||'{}'))}catch(e){paint({})}
+ var st=document.getElementById('sync');
+ if(!window.claude||!claude.use){return}
+ claude.use('db').then(function(db){
+  if(!db){return}
+  ordDb=db;
+  db.collection('orders').onSnapshot(function(s){
+   ordMap={};s.docs.forEach(function(d){var x=d.data();if(x)ordMap[x.year+'-w'+pad(x.week)]=x});
+   document.getElementById('c-orders').textContent=s.docs.length;renderGrid();renderDetail();
+  },function(){});
+  db.doc('people/roster').onSnapshot(function(s){PEOPLE=s.exists?(s.data().list||[]):[];renderPeople();},function(){});
+  db.doc('gantts/2026-nov-jan').onSnapshot(function(s){ganttDoc=s.exists?s.data():null;renderGantt();},function(){});
+  db.doc('home/counts').onSnapshot(function(s){
+   paint(s.exists?s.data():{});
+   st.textContent='מסונכרן בין מכשירים';st.style.display='';
+  },function(){});
+ }).catch(function(){});
+}
+function route(){
+ var h=(location.hash||'').replace('#','');
+ var show=T[h];
+ document.getElementById('home').style.display=show?'none':'block';
+ document.getElementById('view').style.display=show?'block':'none';
+ var o=h==='orders';var g=h==='gantt';
+ document.getElementById('ord').style.display=o?'block':'none';
+ document.getElementById('gnt').style.display=g?'block':'none';
+ document.getElementById('gen').style.display=(o||g)?'none':'block';
+ if(show)document.getElementById('vt').textContent=show;
+ if(o)initOrders();
+ if(g)renderGantt();
+ renderPeople();
+ if(h==='people'){document.getElementById('view').style.display='none'}
+ window.scrollTo(0,0);
+}
+var YEAR=new Date().getFullYear(),sel=null,ordMap={},ordDb=null;
+function pad(n){return n<10?'0'+n:''+n}
+function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7)}
+function initOrders(){document.getElementById('yr').textContent=YEAR;if(!sel)sel=isoWeek(new Date());ordOpen=false;ordShow();renderGrid();renderDetail()}
+function weekMonths(){var j=new Date(YEAR,0,4);var dow=(j.getDay()+6)%7;var mon1=new Date(YEAR,0,4-dow);var out=[];for(var n=1;n<=53;n++){var th=new Date(mon1.getFullYear(),mon1.getMonth(),mon1.getDate()+7*(n-1)+3);out.push({n:n,m:th.getMonth(),y:th.getFullYear()})}return out}
+var MONTHS_HE=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+function renderGrid(){var g=document.getElementById('wk');if(!g)return;g.textContent='';var cur=isoWeek(new Date());
+ var groups=[];weekMonths().forEach(function(w){var last=groups[groups.length-1];if(!last||last.m!==w.m||last.y!==w.y){last={m:w.m,y:w.y,weeks:[]};groups.push(last)}last.weeks.push(w.n)});
+ groups.forEach(function(gr){g.appendChild(mk('div','wk-mh',MONTHS_HE[gr.m]+(gr.y!==YEAR?' '+gr.y:'')));var row=mk('div','wk-row');
+  gr.weeks.forEach(function(n){var b=document.createElement('button');b.textContent=n;var c=ordMap[YEAR+'-w'+pad(n)]?'has':'';if(n===cur)c+=' now';if(n===sel)c+=' sel';b.className=c;b.addEventListener('click',function(){sel=n;pkSec=null;ordOpen=true;ordShow();renderGrid();renderDetail()});row.appendChild(b)});
+  g.appendChild(row)});
+}
+var tab='ord';var pkSec=null;var ordOpen=false;
+function ordShow(){document.getElementById('wk').style.display=ordOpen?'none':'block';document.getElementById('det').style.display=ordOpen?'block':'none';document.getElementById('ordTitle').style.display=ordOpen?'none':'block'}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function openN(a){return (a||[]).filter(function(i){return i.done===false}).length}
+function openL(a){var n=0;(a||[]).forEach(function(L){n+=openN(L.items)});return n}
+function listBlock(el,L){var d=mk('details');var nd=L.items.filter(function(i){return i.done===true}).length,nc=L.items.filter(function(i){return i.done===true||i.done===false}).length;d.appendChild(mk('summary','',L.h+(nc?' ('+nd+'/'+nc+')':'')));L.items.forEach(function(i){var r=mk('div','',(i.done===true?'✓ ':i.done===false?'☐ ':'• ')+i.text);if(i.done===true)r.style.opacity='.6';d.appendChild(r)});el.appendChild(d)}
+function renderDetail(){var el=document.getElementById('det');if(!el)return;el.textContent='';
+ if(!sel){el.textContent='בחר שבוע מהלוח.';return}
+ var x=ordMap[YEAR+'-w'+pad(sel)];
+ el.appendChild(mk('h2','','שבוע '+sel+(x&&x.title?' · '+x.title:'')));
+ var oT=openN(x&&x.tasks),oM=openL(x&&x.lists),oS=openL(x&&x.status)+openL(x&&x.gear);
+  var tabs=[['ord','פק״ש',0],['tasks','משימות',oT],['msgs','מסרים',oM],['more','סטטוס וציוד',oS]];
+ var bar=mk('div','tabs');
+ tabs.forEach(function(t){var b=mk('button',t[0]===tab?'on':'',t[1]+(t[2]?' · '+t[2]:''));b.addEventListener('click',function(){tab=t[0];renderDetail()});bar.appendChild(b)});
+ 
+ if(tab==='ord'&&sel<49&&!(x&&x.mig)){
+  if(x&&x.sections&&x.sections.length){x.sections.forEach(function(s){var d=mk('details');d.open=true;d.appendChild(mk('summary','',s.h||''));d.appendChild(mk('p','',s.body||''));el.appendChild(d)})}
+  else if(x&&x.raw){el.appendChild(mk('p','',x.raw))}
+  else{el.appendChild(mk('p','sub','אין פק״ש לשבוע הזה. הדבק טקסט כאן, או שלח אותו ל-Claude והוא יסדר אותו.'))}
+  function opText(o){if(!o)return '';if(String(o.raw||'').trim())return String(o.raw);return (o.sections||[]).map(function(s){return (s.h?s.h+'\n':'')+(s.body||'')}).join('\n\n').trim()}
+  var pickKeys=Object.keys(ordMap).filter(function(k){return k!==YEAR+'-w'+pad(sel)&&opText(ordMap[k])}).sort((function(a,b){return ordMap[a].week-ordMap[b].week})).reverse();
+  var pick=mk('select');pick.style.marginTop='12px';pick.style.width='100%';
+  pick.appendChild(mk('option','','בחר פק״ש קודם כטיוטה...'));
+  pickKeys.forEach(function(k){var o=mk('option','','שבוע '+ordMap[k].week+(ordMap[k].title?' · '+ordMap[k].title:''));o.value=k;pick.appendChild(o)});
+  var pmsg=mk('span','sub');pmsg.style.display='block';pmsg.style.marginTop='6px';
+  pick.addEventListener('change',function(){if(!pick.value)return;ta.value=opText(ordMap[pick.value]);pmsg.textContent='נטענה טיוטה משבוע '+ordMap[pick.value].week+'. היא תישמר רק אחרי לחיצה על שמור.'});
+  el.appendChild(pick);el.appendChild(pmsg);
+  var ta=mk('textarea');ta.value=(x&&x.raw)||'';ta.placeholder='הדבק את הפק״ש';ta.style.marginTop='12px';
+  var sv=mk('button','btn','שמור');sv.style.marginTop='8px';var msg=mk('span','sub');msg.style.marginInlineStart='10px';
+  sv.addEventListener('click',function(){if(!ordDb){msg.textContent='האחסון לא זמין במכשיר הזה';return}
+   var ref=ordDb.doc('orders/'+YEAR+'-w'+pad(sel));
+   var p=x?ref.update({raw:ta.value}):ref.set({year:YEAR,week:sel,raw:ta.value,title:'',sections:[]});
+   p.then(function(){msg.textContent='נשמר'},function(){msg.textContent='השמירה נכשלה'})});
+  el.appendChild(ta);el.appendChild(sv);el.appendChild(msg);
+ }else if(tab==='ord'){
+  var pk=(x&&x.pk)||{};
+  if(x&&x.mig&&x.raw){var rdt=mk('details','');rdt.style.marginTop='12px';rdt.appendChild(mk('summary','','הטקסט המקורי של השבוע (לעיון)'));rdt.appendChild(mk('p','',x.raw));el.appendChild(rdt)}
+  var PK_COL={general:'#0b7a85',goals:'#7c3aed',hr:'#15803d',factors:'#b45309',gaps:'#be123c',air:'#4f46e5',sched:'#0b7a85'};
+  var PK_ICO={general:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.01',goals:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2',hr:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6',factors:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6',gaps:'M12 3 2 20h20zM12 10v4.5M12 17.5v.01',air:'M12 12v9M8 17a5.7 5.7 0 0 1 0-8M16 9a5.7 5.7 0 0 1 0 8M5 20a10 10 0 0 1 0-16M19 4a10 10 0 0 1 0 16',sched:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4'};
+  var PK_SUB={general:'כוננות וכללי',goals:'מטרה, הישגים ודרכים',hr:'דוח 1, בקשות, הפניות, כח אדם',factors:'לוחות זמנים שמשפיעים',gaps:'פערים ודרישות',air:'ממשק בית ספר ואמל״ח',sched:'לו״ז סופי - תכנון מסודר של השבוע'};
+  var PK_FIELDS={general:['כוננות','כללי'],goals:['מטרת השבוע','הישגים נדרשים'],hr:['בקשות לשבוע','הפניות לשבוע','מיסים לשבוע','קורסים','נוספים','נושאי כח אדם לטיפול'],factors:['גורמים משפיעים כללי','לוז פלגה משפיע','לו״ז יחידה משפיע','מז״א'],gaps:['פערים','דרישות'],air:['ממשק אמל״ח','ממשק בית ספר'],sched:['לו״ז סופי']};
+  var PK_SECS=[['general','כללי'],['goals','הישגים נדרשים'],['hr','כח אדם'],['factors','גורמים משפיעים'],['gaps','פערים ודרישות'],['air','ממשק אווירה'],['sched','לו״ז סופי']];
+  function secVal(o,sec){var v=o&&o[sec];return (v&&typeof v==='object')?v:{}}
+  function hasLeaf(o){if(o===null||o===undefined)return false;if(typeof o==='string')return !!o.trim();if(typeof o==='object')return Object.keys(o).some(function(k){return hasLeaf(o[k])});return false}
+  function realVal(x){var t=String(x||'').replace(/​/g,'').trim();if(!t)return false;if(t.charAt(0)==='{'||t.charAt(0)==='['){try{return hasLeaf(JSON.parse(t))}catch(e){}}return t.replace(/[\[\]"',\s•]/g,'')!==''}
+  function prevText(o,sec){if(sec==='hr'||sec==='factors'||sec==='gaps'||sec==='air')return '';if(sec==='sched'){var nS=hrParse(secVal(o,sec)['לו״ז סופי'],[]);return (Array.isArray(nS)&&nS.length)?nS.length+' פריטים בלו״ז':''}var v=secVal(o,sec);var f=PK_FIELDS[sec].filter(function(k){return realVal(v[k])})[0];return f?String(v[f]).replace(/​/g,'').trim().split('\n')[0].replace(/^•\s*/,''):''}
+  var PK_DEF={goals:{'מטרת השבוע':'• הדבר המשמעותי ביותר שאנחנו רוצים להשיג השבוע'},general:{'כוננות':'• מצב כוננות היחידה\n• מצב כוננות הצוות - עם הדגשות זמנים וסד״כ\n• דגש מתקופת הכוננות','כללי':'• מצב מדיני - תמרון או הפסקת אש\n• מצב מבצעי יחידה\n• מצב ונושא השבוע של היחידה\n• מצב ונושא השבוע של הפלגה\n• מצב ונושא השבוע של הצוות\n• איזה דגש חשוב'}};
+  function bulletize(t){var ls=String(t||'').split('\n');var out=[];ls.forEach(function(l){var tr=l.replace(/\s+$/,'');if(!tr.trim()){return}if(/^\s*•/.test(tr)){out.push(tr.replace(/^\s*•\s*/,'• '))}else{out.push('• '+tr.trim())}});return out.length?out.join('\n'):''}
+  var GD_ACH='משהו שרוצים להשיג השבוע';
+  function renderGoals(cur,tas,el){
+   var lb=mk('div','','מטרת השבוע');lb.style.fontWeight='700';lb.style.marginTop='12px';el.appendChild(lb);
+   var initG=(cur['מטרת השבוע']!==undefined)?cur['מטרת השבוע']:((PK_DEF.goals||{})['מטרת השבוע']||'');
+   var gb=mk('div','pk-box');gb.contentEditable='true';gb.dir='rtl';gb.setAttribute('aria-label','מטרת השבוע');
+   loadBox(gb,initG,cur['מטרת השבוע']===undefined);ghostIn(gb);
+   gb.addEventListener('keydown',boxKey);
+   gb.addEventListener('focus',function(){if(!gb.innerText.trim())fillBox(gb,'• ',false)});
+   el.appendChild(gb);tas['מטרת השבוע']=gb;
+   var saved=[];try{saved=JSON.parse(cur['הישגים נדרשים']||'[]')||[]}catch(e){saved=[]}
+   var hd=mk('div','pk-hd');hd.appendChild(mk('div','','הישגים נדרשים'));hd.appendChild(mk('div',''));var hl=mk('div','','דרכים להשגה');hd.appendChild(hl);
+   el.appendChild(hd);
+   var grid=mk('div','pk-rows');var rows=[];
+   var nRows=Math.max(4,saved.length);
+   for(var i=0;i<nRows;i++){
+    var sv=saved[i]||{};
+    var ab=mk('div','pk-ach');ab.contentEditable='true';ab.dir='rtl';ab.setAttribute('aria-label','הישג '+(i+1));
+    fillBox(ab,sv.a?sv.a:GD_ACH,!sv.a);ghostIn(ab,'');
+    ab.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();caretOutGhost();document.execCommand('insertHTML',false,'<br>')}});
+    var ar=mk('div','pk-arr','←');
+    var wb=mk('div','pk-box pk-ways');wb.contentEditable='true';wb.dir='rtl';wb.setAttribute('aria-label','דרכים להשגה '+(i+1));
+    if(sv.w&&String(sv.w).trim())loadBox(wb,bulletize(sv.w),false);else fillBox(wb,'• \n• \n• ',false);
+    wb.addEventListener('keydown',boxKey);
+    grid.appendChild(ab);grid.appendChild(ar);grid.appendChild(wb);
+    rows.push({a:ab,w:wb});
+   }
+   el.appendChild(grid);
+   tas.rows=rows;
+   var wl=mk('div','');wl.style.marginTop='14px';el.appendChild(wl);
+   var wlMsg=mk('div','hr-msg');el.appendChild(wlMsg);
+   function waysList(){
+    wl.textContent='';
+    wl.appendChild(mk('div','hr-h','שיבוץ דרכים ללו״ז הסופי'));
+    var its=[];rows.forEach(function(r,ri){serializeBox(r.w).split('\n').forEach(function(l){var t=l.replace(/​/g,'').replace(/^\s*•\s*/,'').trim();if(t)its.push({t:t,n:ri+1})})});
+    if(!its.length){wl.appendChild(mk('div','sub','כשתכתוב דרך להשגה בתוך הריבועים, היא תופיע כאן ואפשר לשבץ אותה בלו״ז הסופי.'));return}
+    var all=hrParse(secVal(pk,'sched')['לו״ז סופי'],[]);if(!Array.isArray(all))all=[];
+    its.forEach(function(it){
+     var box=mk('div','sd-pick');
+     box.appendChild(mk('div','',it.n+'. '+it.t));
+     var placed=all.filter(function(s){return s.src==='דרך'&&s.t===it.t});
+     if(placed.length)box.appendChild(mk('div','sub','כבר בלו״ז: '+placed.map(function(s){return HR_DAYS[s.d]+' '+sdPName(s)}).join(' | ')));
+     var rw=mk('div','sd-row');
+     var sd=document.createElement('select');sd.className='hr-sel';HR_DAYS.forEach(function(dn,di){var o=mk('option','',dn);o.value=di;sd.appendChild(o)});
+     var sp2=document.createElement('select');sp2.className='hr-sel';SD_P.forEach(function(pn,pi){var o=mk('option','',pn);o.value=pi;sp2.appendChild(o)});
+     var hi=document.createElement('input');hi.type='text';hi.className='hr-in';hi.placeholder='שעה, למשל 08:30';hi.style.display='none';
+     sp2.addEventListener('change',function(){hi.style.display=(+sp2.value===3)?'':'none'});
+     var go=mk('button','hr-add','שבץ בלו״ז');
+     go.addEventListener('click',function(){
+      var pi=+sp2.value;var h=pi===3?hi.value.trim():'';
+      if(pi===3&&!h){wlMsg.textContent='כתוב שעה';return}
+      var cur2=hrParse(secVal(pk,'sched')['לו״ז סופי'],[]);if(!Array.isArray(cur2))cur2=[];
+      cur2.push({src:'דרך',t:it.t,d:+sd.value,p:pi,h:h});
+      if(!pk.sched||typeof pk.sched!=='object')pk.sched={};
+      pk.sched['לו״ז סופי']=JSON.stringify(cur2);
+      persistOrd(wlMsg);waysList();
+     });
+     rw.appendChild(sd);rw.appendChild(sp2);rw.appendChild(hi);rw.appendChild(go);
+     box.appendChild(rw);wl.appendChild(box);
+    });
+   }
+   waysList();
+   rows.forEach(function(r){r.w.addEventListener('input',waysList)});
+  }
+  function readSec(){
+   var o={};
+   if(pkSec==='air'){PK_FIELDS.air.forEach(function(c){o[c]=JSON.stringify(tas.airState[c])});return o}
+   if(pkSec==='sched'){o['לו״ז סופי']=JSON.stringify(tas.schedState);o['לו״ז סופי נטען']='1';return o}
+   if(pkSec==='gaps'){o['פערים']=JSON.stringify(tas.gpState.list);o['דרישות']=JSON.stringify(tas.gpState.req);o['סיכום']=tas.gpState.sum||'';return o}
+   if(pkSec==='factors'){PK_FIELDS.factors.forEach(function(c){if(c==='מז״א'){o[c]=JSON.stringify({w:bulletize(tas.fxState[c].w),ex:tas.fxState[c].ex})}else{o[c]=JSON.stringify(tas.fxState[c])}});return o}
+   if(pkSec==='hr'){HR_CATS.forEach(function(c){o[c[0]]=JSON.stringify(tas.hrState[c[0]])});o[HR_ISSUES]=JSON.stringify(tas.hrState[HR_ISSUES]);return o}
+   if(pkSec==='goals'){
+    o['מטרת השבוע']=serializeBox(tas['מטרת השבוע']);
+    o['הישגים נדרשים']=JSON.stringify(tas.rows.map(function(r){var av=r.a.innerText.replace(/\s+/g,' ').trim();return {a:(!av||av===GD_ACH)?'':av,w:bulletize(r.w.innerText)}}));
+    return o;
+   }
+   fields.forEach(function(f){o[f]=serializeBox(tas[f])});
+   return o;
+  }
+  function writeSec(src){
+   if(pkSec==='air'){PK_FIELDS.air.forEach(function(c){var a3=hrParse(src[c],[]);tas.airState[c]=Array.isArray(a3)?a3:[]});tas.airDraw();return}
+   if(pkSec==='sched'){var si=hrParse(src['לו״ז סופי'],[]);var S2=tas.schedState;S2.splice(0,S2.length);(Array.isArray(si)?si:[]).forEach(function(q){S2.push(q)});tas.schedDraw();return}
+   if(pkSec==='gaps'){var gl=hrParse(src['פערים'],[]);tas.gpState.list=Array.isArray(gl)?gl:[];var rr=hrParse(src['דרישות'],{})||{};tas.gpState.req={trip:Array.isArray(rr.trip)?rr.trip:[],food:Array.isArray(rr.food)?rr.food:[],log:Array.isArray(rr.log)?rr.log:[]};tas.gpState.sum=String(src['סיכום']||'');tas.gpDraw();return}
+   if(pkSec==='factors'){PK_FIELDS.factors.forEach(function(c){if(c==='מז״א'){var w2=hrParse(src[c],{});tas.fxState[c]={w:(w2&&w2.w)||'',ex:(w2&&Array.isArray(w2.ex))?w2.ex:[]}}else{var a2=hrParse(src[c],[]);tas.fxState[c]=Array.isArray(a2)?a2:[]}});tas.fxDraw();return}
+   if(pkSec==='hr'){HR_CATS.forEach(function(c){tas.hrState[c[0]]=hrParse(src[c[0]],[])});var iw=hrParse(src[HR_ISSUES],[]).map(issNorm);if(!iw.length)iw.push({t:'',d:false});tas.hrState[HR_ISSUES]=iw;tas.hrDraw();return}
+   if(pkSec==='goals'){
+    loadBox(tas['מטרת השבוע'],src['מטרת השבוע']||'',false);
+    var sv=[];try{sv=JSON.parse(src['הישגים נדרשים']||'[]')||[]}catch(e){sv=[]}
+    tas.rows.forEach(function(r,i){var q=sv[i]||{};fillBox(r.a,q.a?q.a:GD_ACH,!q.a);if(q.w&&String(q.w).trim())loadBox(r.w,bulletize(q.w),false);else fillBox(r.w,'• \n• \n• ',false)});
+    return;
+   }
+   fields.forEach(function(f){loadBox(tas[f],src[f]||'',false)});
+  }
+  var HR_NAMES=['מנחם הרפז','איתן גולוב','נדב נבון','שון טורצ\'יחין','איתן קושנירסקי','הראל רמון','יאיר ויצברג','אביב חן','איתן שוורץ','הראל לוין','אדיר ביוין','שון סביצקי','נדב פריימן ברבש','יובל שי כהן','טל קוחנר','נועם בלדב','ארז נגירי','רועי איש רם','גיא קציר'];
+  var HR_CATS=[['בקשות לשבוע','בקש״צ'],['הפניות לשבוע','הפניות'],['מיסים לשבוע','מיסים'],['קורסים','קורסים'],['נוספים','נוספים']];
+  var HR_DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','סופ״ש'];
+  var HR_PARTS=['בוקר','צהריים','ערב'];
+  var HR_ISSUES='נושאי כח אדם לטיפול';
+  function hrParse(v,def){try{var r=JSON.parse(v);return (r===null||r===undefined)?def:r}catch(e){return def}}
+  function issNorm(x){return (typeof x==='string')?{t:x,d:false}:{t:String((x&&x.t)||''),d:!!(x&&x.d)}}
+  function hrNorm(en){if(en&&Array.isArray(en.n)&&en.d&&en.d.length&&typeof en.d[0]==='object')return en;return {n:Array.isArray(en.n)?en.n:(en.n?[en.n]:[]),d:(en.d||[]).map(function(i){return {d:i,p:en.p||[],x:''}})}}
+  function hrEntryText(en){return en.n.join(', ')+' — '+en.d.map(function(b){return HR_DAYS[b.d]+' '+b.p.map(function(i){return HR_PARTS[i]}).join('/')+(b.x?' ('+b.x+')':'')}).join(' | ')}
+  function renderHR(cur,tas,el){
+   var st={};HR_CATS.forEach(function(c){st[c[0]]=hrParse(cur[c[0]],[]).map(hrNorm)});
+   var iss=hrParse(cur[HR_ISSUES],[]).map(issNorm);if(!iss.length)iss.push({t:'',d:false});st[HR_ISSUES]=iss;
+   var open=null;var box=mk('div','');el.appendChild(box);tas.hrState=st;
+   var draft={n:'',d:{}};var issFocus=-1;
+   function resetDraft(){draft={n:'',d:{}}}
+   function draw(){
+    box.textContent='';
+    box.appendChild(mk('div','hr-h','בקשות, הפניות, מיסים, קורסים ונוספים'));
+    var row=mk('div','hr-row');
+    HR_CATS.forEach(function(c){var b=mk('button','hr-sq'+(open===c[0]?' on':''));b.appendChild(mk('div','hr-sn',c[1]));b.appendChild(mk('div','hr-sc',String(st[c[0]].length)));b.addEventListener('click',function(){open=(open===c[0])?null:c[0];resetDraft();draw()});row.appendChild(b)});
+    box.appendChild(row);
+    if(open){
+     var pn=mk('div','hr-panel');
+     pn.appendChild(mk('div','hr-ph',HR_CATS.filter(function(c){return c[0]===open})[0][1]));
+     st[open].forEach(function(en,idx){var r=mk('div','hr-done');r.appendChild(mk('span','',hrEntryText(en)));var x=mk('button','hr-x','הסר');x.addEventListener('click',function(){st[open].splice(idx,1);draw()});r.appendChild(x);pn.appendChild(r)});
+     var sel=document.createElement('select');sel.className='hr-sel';var o0=mk('option','','בחר לוחם...');o0.value='';sel.appendChild(o0);
+     HR_NAMES.forEach(function(n){var o=mk('option','',n);o.value=n;if(draft.n===n)o.selected=true;sel.appendChild(o)});
+     sel.addEventListener('change',function(){draft.n=sel.value;draft.d={};draw()});
+     pn.appendChild(mk('div','hr-lbl','לוחם'));pn.appendChild(sel);
+     if(draft.n){
+      pn.appendChild(mk('div','hr-lbl','ימים'));
+      var db=mk('div','hr-chk');
+      HR_DAYS.forEach(function(d,i){var l=mk('label','');var c=document.createElement('input');c.type='checkbox';c.checked=!!draft.d[i];c.addEventListener('change',function(){if(c.checked)draft.d[i]={p:{},x:''};else delete draft.d[i];draw()});l.appendChild(c);l.appendChild(document.createTextNode(' '+d));db.appendChild(l)});
+      pn.appendChild(db);
+      Object.keys(draft.d).map(Number).sort().forEach(function(i){
+       var blk=mk('div','hr-day');blk.appendChild(mk('div','hr-dh',HR_DAYS[i]));
+       var pb=mk('div','hr-chk');
+       HR_PARTS.forEach(function(p,pi){var l=mk('label','');var c=document.createElement('input');c.type='checkbox';c.checked=!!draft.d[i].p[pi];c.addEventListener('change',function(){if(c.checked)draft.d[i].p[pi]=true;else delete draft.d[i].p[pi]});l.appendChild(c);l.appendChild(document.createTextNode(' '+p));pb.appendChild(l)});
+       blk.appendChild(pb);
+       var tx=document.createElement('input');tx.type='text';tx.className='hr-in';tx.placeholder='תיאור ופירוט';tx.value=draft.d[i].x||'';tx.addEventListener('input',function(){draft.d[i].x=tx.value});
+       blk.appendChild(tx);pn.appendChild(blk);
+      });
+      var msg=mk('div','hr-msg');
+      var done=mk('button','hr-add','סיימתי עם הלוחם הזה');
+      done.addEventListener('click',function(){
+       var days=Object.keys(draft.d).map(Number).sort(function(a,b){return a-b}).map(function(i){var ps=Object.keys(draft.d[i].p).map(Number).sort();return {d:i,p:ps,x:draft.d[i].x||''}});
+       if(!days.length){msg.textContent='בחר לפחות יום אחד';return}
+       if(days.some(function(b){return !b.p.length})){msg.textContent='לכל יום שבחרת, בחר לפחות חלק אחד ביום';return}
+       st[open].push({n:[draft.n],d:days});resetDraft();draw();
+      });
+      pn.appendChild(done);pn.appendChild(msg);
+     }
+     var fin=mk('button','hr-fin','סיום עבודה על ריבוע זה');
+     fin.addEventListener('click',function(){open=null;resetDraft();draw()});
+     pn.appendChild(fin);
+     box.appendChild(pn);
+    }
+    box.appendChild(mk('div','hr-h','נושאים לטיפול'));
+    var med=mk('div','hr-med');
+    st[HR_ISSUES].forEach(function(it,i){
+     var rw=mk('div','hr-iss');
+     var ck=mk('button',it.d?'hr-ck on':'hr-ck',it.d?'✓':'');
+     ck.setAttribute('aria-label','בוצע');
+     ck.addEventListener('click',function(){it.d=!it.d;draw()});
+     var inp=document.createElement('input');inp.type='text';inp.className='hr-in hr-it';inp.value=it.t||'';
+     inp.addEventListener('input',function(){it.t=inp.value});
+     inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();st[HR_ISSUES].splice(i+1,0,{t:'',d:false});issFocus=i+1;draw()}
+      else if(e.key==='Backspace'&&!inp.value&&st[HR_ISSUES].length>1){e.preventDefault();st[HR_ISSUES].splice(i,1);issFocus=Math.max(0,i-1);draw()}
+     });
+     rw.appendChild(ck);rw.appendChild(inp);med.appendChild(rw);
+    });
+    box.appendChild(med);
+    if(issFocus>=0){var fi=med.querySelectorAll('input.hr-it')[issFocus];if(fi)fi.focus();issFocus=-1}
+    box.appendChild(mk('div','hr-h','תכנון דוח 1'));
+    var total=HR_NAMES.length;var busy={};
+    var pa=HR_DAYS.map(function(){return HR_PARTS.map(function(){return {}})});
+    var lines=HR_DAYS.map(function(){return HR_PARTS.map(function(){return []})});
+    HR_CATS.forEach(function(c){st[c[0]].forEach(function(en){en.n.forEach(function(nm){busy[nm]=true});en.d.forEach(function(b){en.n.forEach(function(nm){b.p.forEach(function(pi){pa[b.d][pi][nm]=true});b.p.forEach(function(pi){lines[b.d][pi].push(nm+' - '+c[1])})})})})});
+    var nowhere=HR_NAMES.filter(function(n){return !busy[n]});
+    box.appendChild(mk('div','hr-sum','נמצאים כל השבוע: '+nowhere.length+' מתוך '+total));
+    var sc=mk('div','hr-scroll');
+    var tb=document.createElement('table');tb.className='hr-tb';
+    var h1=document.createElement('tr');h1.appendChild(mk('th',''));HR_DAYS.forEach(function(d){h1.appendChild(mk('th','',d))});tb.appendChild(h1);
+    var r1=document.createElement('tr');r1.appendChild(mk('th','','נמצאים'));HR_DAYS.forEach(function(d,di){var busyD={};HR_PARTS.forEach(function(p,pi){Object.keys(pa[di][pi]).forEach(function(n){busyD[n]=true})});r1.appendChild(mk('td','',(total-Object.keys(busyD).length)+'/'+total))});tb.appendChild(r1);
+
+    var r2=document.createElement('tr');r2.appendChild(mk('th','','פירוט'));
+    HR_DAYS.forEach(function(d,di){var td=mk('td','');HR_PARTS.forEach(function(p,pi){if(!lines[di][pi].length)return;td.appendChild(mk('div','hr-tl','— '+p+' —'));lines[di][pi].forEach(function(t){td.appendChild(mk('div','hr-tl',t))})});r2.appendChild(td)});tb.appendChild(r2);
+    sc.appendChild(tb);box.appendChild(sc);
+   }
+   tas.hrDraw=draw;
+   draw();
+  }
+  var FX_COL={'גורמים משפיעים כללי':'#0b7a85','לוז פלגה משפיע':'#b45309','לו״ז יחידה משפיע':'#7c3aed','מז״א':'#be123c'};
+  function fxDayText(b){return HR_DAYS[b.d]+' '+b.p.map(function(i){return HR_PARTS[i]}).concat(b.h?[b.h]:[]).join('/')}
+  function renderFactors(cur,tas,el){
+   var st={};
+   PK_FIELDS.factors.forEach(function(c){
+    if(c==='מז״א'){var o=hrParse(cur[c],{});st[c]={w:(o&&o.w)||'',ex:(o&&Array.isArray(o.ex))?o.ex:[]}}
+    else{var a=hrParse(cur[c],[]);st[c]=Array.isArray(a)?a:[]}
+   });
+   var open=null;var box=mk('div','');el.appendChild(box);tas.fxState=st;
+   var dr={e:'',days:{},m:'',g:false};
+   var wx={days:{},x:''};
+   function resetDr(){dr={e:'',days:{},m:'',g:false};wx={days:{},x:''}}
+   function summaryLines(c){
+    if(c==='מז״א'){
+     var L=[];var w=String(st[c].w||'').split('\n').map(function(x){return x.replace(/^\s*•\s*/,'').trim()}).filter(Boolean);
+     if(w.length)L.push('מזג אוויר: '+w[0]);
+     st[c].ex.forEach(function(x){L.push(HR_DAYS[x.d]+': '+x.x)});
+     return L;
+    }
+    var EL=[];st[c].forEach(function(ev){ev.d.forEach(function(b){EL.push(HR_DAYS[b.d]+': '+ev.e)})});return EL;
+   }
+   function drawEvents(pn,c){
+    st[c].forEach(function(ev,idx){
+     var r=mk('div','hr-done');
+     var txt=ev.e+' · '+ev.d.map(fxDayText).join(' | ')+(ev.m?' · '+ev.m.replace(/\n/g,' ').replace(/•\s*/g,'').trim():'')+(ev.g?' · ✓ בלו״ז':'');
+     r.appendChild(mk('span','',txt));
+     var x=mk('button','hr-x','הסר');x.addEventListener('click',function(){st[c].splice(idx,1);draw()});r.appendChild(x);pn.appendChild(r);
+    });
+    pn.appendChild(mk('div','hr-lbl','אירוע חדש'));
+    pn.appendChild(mk('div','hr-lbl','האירוע'));
+    var ei=document.createElement('input');ei.type='text';ei.className='hr-in';ei.placeholder='כתוב את האירוע';ei.value=dr.e;ei.addEventListener('input',function(){dr.e=ei.value});pn.appendChild(ei);
+    pn.appendChild(mk('div','hr-lbl','תזמון - בחר ימים'));
+    var db=mk('div','hr-chk');
+    HR_DAYS.forEach(function(d,i){var l=mk('label','');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!dr.days[i];cb.addEventListener('change',function(){if(cb.checked)dr.days[i]={p:{},h:''};else delete dr.days[i];draw()});l.appendChild(cb);l.appendChild(document.createTextNode(' '+d));db.appendChild(l)});
+    pn.appendChild(db);
+    Object.keys(dr.days).map(Number).sort(function(a,b){return a-b}).forEach(function(i){
+     var blk=mk('div','hr-day');blk.appendChild(mk('div','hr-dh',HR_DAYS[i]));
+     var pb=mk('div','hr-chk');
+     HR_PARTS.forEach(function(p,pi){var l=mk('label','');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!dr.days[i].p[pi];cb.addEventListener('change',function(){if(cb.checked)dr.days[i].p[pi]=true;else delete dr.days[i].p[pi]});l.appendChild(cb);l.appendChild(document.createTextNode(' '+p));pb.appendChild(l)});
+     blk.appendChild(pb);
+     var hi=document.createElement('input');hi.type='text';hi.className='hr-in';hi.placeholder='או שעה, למשל 08:30';hi.value=dr.days[i].h||'';hi.addEventListener('input',function(){dr.days[i].h=hi.value});
+     blk.appendChild(hi);
+     pn.appendChild(blk);
+    });
+    pn.appendChild(mk('div','hr-lbl','משמעויות'));
+    var mb=mk('div','pk-box');mb.contentEditable='true';mb.dir='rtl';mb.setAttribute('aria-label','משמעויות');
+    fillBox(mb,dr.m.trim()?bulletize(dr.m):'• ',false);
+    mb.addEventListener('keydown',boxKey);
+    mb.addEventListener('focus',function(){if(!mb.innerText.trim())fillBox(mb,'• ',false)});
+    mb.addEventListener('input',function(){dr.m=mb.innerText});
+    pn.appendChild(mb);
+    pn.appendChild(mk('div','hr-lbl','דקירה בלוז'));
+    var gl=mk('label','hr-gl');var gc=document.createElement('input');gc.type='checkbox';gc.checked=dr.g;gc.addEventListener('change',function(){dr.g=gc.checked});gl.appendChild(gc);gl.appendChild(document.createTextNode(' יגולם בלו״ז הסופי'));pn.appendChild(gl);
+    var msg=mk('div','hr-msg');
+    var add=mk('button','fx-add','+ הוסף אירוע');
+    add.addEventListener('click',function(){
+     var days=Object.keys(dr.days).map(Number).sort(function(a,b){return a-b}).map(function(i){return {d:i,p:Object.keys(dr.days[i].p).map(Number).sort(function(a,b){return a-b}),h:(dr.days[i].h||'').trim()}});
+     if(!dr.e.trim()){msg.textContent='כתוב את שם האירוע';return}
+     if(!days.length){msg.textContent='בחר לפחות יום אחד';return}
+     if(days.some(function(b){return !b.p.length&&!b.h})){msg.textContent='לכל יום שבחרת, בחר חלק ביום או כתוב שעה';return}
+     st[c].push({e:dr.e.trim(),d:days,m:dr.m.trim()?bulletize(dr.m):'',g:!!dr.g});resetDr();draw();
+    });
+    pn.appendChild(add);pn.appendChild(msg);
+   }
+   function drawWeather(pn,c){
+    pn.appendChild(mk('div','hr-lbl','מזג אוויר כללי לשבוע'));
+    var wb=mk('div','pk-box');wb.contentEditable='true';wb.dir='rtl';wb.setAttribute('aria-label','מזג אוויר כללי');
+    fillBox(wb,st[c].w.trim()?bulletize(st[c].w):'• ',false);
+    wb.addEventListener('keydown',boxKey);
+    wb.addEventListener('focus',function(){if(!wb.innerText.trim())fillBox(wb,'• ',false)});
+    wb.addEventListener('input',function(){st[c].w=wb.innerText});
+    pn.appendChild(wb);
+    pn.appendChild(mk('div','hr-lbl','חריגות לפי ימים'));
+    st[c].ex.forEach(function(x,idx){var r=mk('div','hr-done');r.appendChild(mk('span','',HR_DAYS[x.d]+': '+x.x));var bx=mk('button','hr-x','הסר');bx.addEventListener('click',function(){st[c].ex.splice(idx,1);draw()});r.appendChild(bx);pn.appendChild(r)});
+    var wdb=mk('div','hr-chk');
+    HR_DAYS.forEach(function(d,i){var l=mk('label','');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!wx.days[i];cb.addEventListener('change',function(){if(cb.checked)wx.days[i]=true;else delete wx.days[i]});l.appendChild(cb);l.appendChild(document.createTextNode(' '+d));wdb.appendChild(l)});
+    pn.appendChild(wdb);
+    var xi=document.createElement('input');xi.type='text';xi.className='hr-in';xi.placeholder='החריגה, למשל: גשם חזק';xi.value=wx.x;xi.addEventListener('input',function(){wx.x=xi.value});pn.appendChild(xi);
+    var wmsg=mk('div','hr-msg');
+    var wadd=mk('button','fx-add','+ הוסף חריגה');
+    wadd.addEventListener('click',function(){
+     var ds=Object.keys(wx.days).map(Number).sort(function(a,b){return a-b});
+     if(!ds.length){wmsg.textContent='בחר לפחות יום אחד';return}
+     if(!wx.x.trim()){wmsg.textContent='כתוב את החריגה';return}
+     ds.forEach(function(i){st[c].ex.push({d:i,x:wx.x.trim()})});
+     wx={days:{},x:''};draw();
+    });
+    pn.appendChild(wadd);pn.appendChild(wmsg);
+   }
+   function draw(){
+    box.textContent='';
+    var g=mk('div','fx-grid');
+    PK_FIELDS.factors.forEach(function(c){
+     var b=mk('button','fx-sq'+(open===c?' on':''));b.style.setProperty('--c',FX_COL[c]||'#0b7a85');
+     b.appendChild(mk('div','fx-n',c));
+     var L=summaryLines(c);
+     var sl=mk('div','fx-lines');
+     if(!L.length)sl.appendChild(mk('div','fx-line fx-empty','אין עדיין'));
+     L.slice(0,6).forEach(function(t){sl.appendChild(mk('div','fx-line',t))});
+     if(L.length>6)sl.appendChild(mk('div','fx-line fx-empty','ועוד '+(L.length-6)));
+     b.appendChild(sl);
+     b.addEventListener('click',function(){open=(open===c)?null:c;resetDr();draw()});
+     g.appendChild(b);
+    });
+    box.appendChild(g);
+    if(open){
+     var pn=mk('div','hr-panel');
+     pn.appendChild(mk('div','hr-ph',open));
+     if(open==='מז״א')drawWeather(pn,open);else drawEvents(pn,open);
+     var fin=mk('button','hr-fin','סיום עבודה על ריבוע זה');fin.addEventListener('click',function(){open=null;resetDr();draw()});pn.appendChild(fin);
+     box.appendChild(pn);
+    }
+   }
+   tas.fxDraw=draw;draw();
+  }
+  var GP_COL='#be123c';
+  function renderGaps(cur,tas,el){
+   var st={};var a=hrParse(cur['פערים'],[]);st.list=Array.isArray(a)?a:[];
+   st.sum=String(cur['סיכום']||'');
+   var rq=hrParse(cur['דרישות'],{});rq=rq||{};
+   st.req={trip:Array.isArray(rq.trip)?rq.trip:[],food:Array.isArray(rq.food)?rq.food:[],log:Array.isArray(rq.log)?rq.log:[]};
+   var sub=null;var box=mk('div','');el.appendChild(box);tas.gpState=st;
+   var dr={g:'',r:'',rm:'',tr:'',u:''};
+   var drq={};
+   function resetDr(){dr={g:'',r:'',rm:'',tr:'',u:'',mv:false}}
+   function resetDrq(){drq={p:'',f:'',s:[],t:'',v:'',l:'',x:'',days:{},e:'',em:''}}
+   function loadTrip(idx){var en=st.req.trip[idx];drq={p:en.p||'',f:en.f||'',s:(en.s||[]).slice(),t:en.t||'',v:en.v||'',l:'',x:en.x||'',days:{},e:en.e?(HR_NAMES.indexOf(en.e)>=0?en.e:'__manual'):'',em:(en.e&&HR_NAMES.indexOf(en.e)<0)?en.e:''};(en.d||[]).forEach(function(b){drq.days[b.d]={p:{},h:b.h||''};(b.p||[]).forEach(function(pi){drq.days[b.d].p[pi]=true})});st.req.trip.splice(idx,1);draw()}
+   resetDrq();
+   var RQ_NAMES={trip:'דרישות נסיעות',food:'דרישות משיכות אוכל',log:'דרישות לוגיסטיות'};
+   var RQ_SUB={trip:'מטרה, מסלול, רכב, תזמון ומלווה',food:'סיבה, מיקום, תזמון ונוספים',log:'דרישה לוגיסטית, תזמון ונוספים'};
+   function inputEl(val,ph,fn){var i=document.createElement('input');i.type='text';i.className='hr-in';i.placeholder=ph;i.value=val||'';i.addEventListener('input',function(){fn(i.value)});return i}
+   function bulletEl(val,label,fn){var t=mk('div','pk-box');t.contentEditable='true';t.dir='rtl';t.setAttribute('aria-label',label);fillBox(t,val.trim()?bulletize(val):'• ',false);t.addEventListener('keydown',boxKey);t.addEventListener('focus',function(){if(!t.innerText.trim())fillBox(t,'• ',false)});t.addEventListener('input',function(){fn(t.innerText)});return t}
+   function drawDays(pn,days){
+    pn.appendChild(mk('div','hr-lbl','תזמון - בחר ימים'));
+    var db=mk('div','hr-chk');
+    HR_DAYS.forEach(function(d,i){var l=mk('label','');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!days[i];cb.addEventListener('change',function(){if(cb.checked)days[i]={p:{},h:''};else delete days[i];draw()});l.appendChild(cb);l.appendChild(document.createTextNode(' '+d));db.appendChild(l)});
+    pn.appendChild(db);
+    Object.keys(days).map(Number).sort(function(x,y){return x-y}).forEach(function(i){
+     var blk=mk('div','hr-day');blk.appendChild(mk('div','hr-dh',HR_DAYS[i]));
+     var pb=mk('div','hr-chk');
+     HR_PARTS.forEach(function(p,pi){var l=mk('label','');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!days[i].p[pi];cb.addEventListener('change',function(){if(cb.checked)days[i].p[pi]=true;else delete days[i].p[pi]});l.appendChild(cb);l.appendChild(document.createTextNode(' '+p));pb.appendChild(l)});
+     blk.appendChild(pb);
+     blk.appendChild(inputEl(days[i].h,'או שעה, למשל 08:30',function(v){days[i].h=v}));
+     pn.appendChild(blk);
+    });
+   }
+   function daysOut(days){return Object.keys(days).map(Number).sort(function(x,y){return x-y}).map(function(i){return {d:i,p:Object.keys(days[i].p).map(Number).sort(function(x,y){return x-y}),h:(days[i].h||'').trim()}})}
+   function daysValid(list){return list.length>0&&list.every(function(b){return b.p.length||b.h})}
+   function daysText(list){return list.map(fxDayText).join(' | ')}
+   function drawGaps(pn){
+    pn.appendChild(mk('div','hr-h','פערים שנוספו'));
+    st.list.forEach(function(gp,idx){
+     var card=mk('div','gp-card');
+     card.appendChild(mk('div','gp-t',gp.g));
+     card.appendChild(mk('div','gp-r','אחראי: '+(gp.r||'לא נבחר')));
+     var tl=String(gp.tr||'').split('\n').map(function(x){return x.replace(/^\s*•\s*/,'').trim()}).filter(Boolean);
+     if(tl.length){card.appendChild(mk('div','gp-r','טיפול:'));tl.forEach(function(t){card.appendChild(mk('div','gp-li','• '+t))})}
+     if(gp.u)card.appendChild(mk('div','gp-r','פנייה ל: '+gp.u));
+     var mvb=mk('button','hr-x','הוסף גם לדרישת נסיעה');mvb.addEventListener('click',function(){st.req.trip.push({p:gp.g,d:[],f:'',s:[],t:'',v:'',e:'',x:'',o:true});draw()});card.appendChild(mvb);
+     var x=mk('button','hr-x','הסר');x.addEventListener('click',function(){st.list.splice(idx,1);draw()});card.appendChild(x);
+     pn.appendChild(card);
+    });
+    pn.appendChild(mk('div','hr-h','הוספת פער'));
+    pn.appendChild(mk('div','hr-lbl','הפער'));
+    pn.appendChild(inputEl(dr.g,'כתוב את הפער',function(v){dr.g=v}));
+    pn.appendChild(mk('div','hr-lbl','אחראי'));
+    var sel=document.createElement('select');sel.className='hr-sel';
+    var o0=mk('option','','בחר אחראי...');o0.value='';sel.appendChild(o0);
+    HR_NAMES.forEach(function(n){var o=mk('option','',n);o.value=n;sel.appendChild(o)});
+    var oM=mk('option','','אחר - מילוי ידני');oM.value='__manual';sel.appendChild(oM);
+    sel.value=dr.r;
+    sel.addEventListener('change',function(){dr.r=sel.value;draw()});
+    pn.appendChild(sel);
+    if(dr.r==='__manual')pn.appendChild(inputEl(dr.rm,'שם האחראי',function(v){dr.rm=v}));
+    pn.appendChild(mk('div','hr-lbl','טיפול'));
+    pn.appendChild(bulletEl(dr.tr,'טיפול',function(v){dr.tr=v}));
+    pn.appendChild(mk('div','hr-lbl','גורם יחידתי לפנייה'));
+    pn.appendChild(inputEl(dr.u,'למשל: קצין אמל״ח',function(v){dr.u=v}));
+    var mvL=mk('label','hr-gl');var mvC=document.createElement('input');mvC.type='checkbox';mvC.checked=!!dr.mv;mvC.addEventListener('change',function(){dr.mv=mvC.checked});mvL.appendChild(mvC);mvL.appendChild(document.createTextNode(' גם לדרישת נסיעה (יופיע גם כמטרת נסיעה פתוחה)'));pn.appendChild(mvL);
+    var msg=mk('div','hr-msg');
+    var add=mk('button','fx-add','+ הוסף פער');
+    add.addEventListener('click',function(){
+     var resp=dr.r==='__manual'?dr.rm.trim():dr.r;
+     if(!dr.g.trim()){msg.textContent='כתוב את הפער';return}
+     st.list.push({g:dr.g.trim(),r:resp,tr:dr.tr.trim()?bulletize(dr.tr):'',u:dr.u.trim()});
+     if(dr.mv){st.req.trip.push({p:dr.g.trim(),d:[],f:'',s:[],t:'',v:'',e:'',x:'',o:true})}
+     resetDr();draw();
+    });
+    pn.appendChild(add);pn.appendChild(msg);
+   }
+   function drawReqBuilder(pn,type){
+    st.req[type].forEach(function(en,idx){
+     var r=mk('div','hr-done');
+     r.appendChild(mk('span','',reqText(type,en)));
+     if(en.o&&type==='trip'){var fb=mk('button','hr-x','השלם');fb.addEventListener('click',function(){loadTrip(idx)});r.appendChild(fb)}
+     var x=mk('button','hr-x','הסר');x.addEventListener('click',function(){st.req[type].splice(idx,1);draw()});r.appendChild(x);pn.appendChild(r);
+    });
+    pn.appendChild(mk('div','hr-h','הוספה'));
+    if(type==='trip'){
+     pn.appendChild(mk('div','hr-lbl','מטרת הנסיעה'));pn.appendChild(inputEl(drq.p,'כתוב את מטרת הנסיעה',function(v){drq.p=v}));
+     pn.appendChild(mk('div','hr-lbl','מעדות - נקודת התחלה'));pn.appendChild(inputEl(drq.f,'מאיפה מתחילים',function(v){drq.f=v}));
+     drq.s.forEach(function(v,i){var rw=mk('div','hr-iss');rw.appendChild(inputEl(v,'עצירה '+(i+1),function(x){drq.s[i]=x}));var rm=mk('button','hr-x','הסר');rm.addEventListener('click',function(){drq.s.splice(i,1);draw()});rw.appendChild(rm);pn.appendChild(rw)});
+     var addS=mk('button','hr-add','+ הוסף עצירה');addS.addEventListener('click',function(){drq.s.push('');draw()});pn.appendChild(addS);
+     pn.appendChild(mk('div','hr-lbl','עד - נקודת סיום'));pn.appendChild(inputEl(drq.t,'איפה מסיימים',function(v){drq.t=v}));
+     pn.appendChild(mk('div','hr-lbl','סוג רכב'));
+     var vs=document.createElement('select');vs.className='hr-sel';
+     ['','סוואנה','רנגלר','לבן','פורד','מיניבוס','אוטובוס','לא משנה'].forEach(function(v){var o=mk('option','',v||'בחר רכב...');o.value=v;vs.appendChild(o)});
+     vs.value=drq.v;vs.addEventListener('change',function(){drq.v=vs.value});pn.appendChild(vs);
+    }
+    if(type==='food'){
+     pn.appendChild(mk('div','hr-lbl','סיבת המשיכה'));pn.appendChild(inputEl(drq.p,'כתוב את הסיבה',function(v){drq.p=v}));
+     pn.appendChild(mk('div','hr-lbl','מיקום למשיכה'));pn.appendChild(inputEl(drq.l,'איפה משכים',function(v){drq.l=v}));
+    }
+    if(type==='log'){
+     pn.appendChild(mk('div','hr-lbl','הדרישה הלוגיסטית'));pn.appendChild(inputEl(drq.p,'כתוב את הדרישה',function(v){drq.p=v}));
+    }
+    drawDays(pn,drq.days);
+    if(type==='trip'){
+     pn.appendChild(mk('div','hr-lbl','מלווה נסיעה'));
+     var es=document.createElement('select');es.className='hr-sel';
+     var e0=mk('option','','בחר מלווה...');e0.value='';es.appendChild(e0);
+     var eN=mk('option','','ללא');eN.value='__none';es.appendChild(eN);
+     HR_NAMES.forEach(function(n){var o=mk('option','',n);o.value=n;es.appendChild(o)});
+     var eM=mk('option','','אחר - מילוי ידני');eM.value='__manual';es.appendChild(eM);
+     es.value=drq.e;es.addEventListener('change',function(){drq.e=es.value;draw()});pn.appendChild(es);
+     if(drq.e==='__manual')pn.appendChild(inputEl(drq.em,'שם המלווה',function(v){drq.em=v}));
+    }
+    if(type!=='trip'){
+     pn.appendChild(mk('div','hr-lbl','נוספים'));
+     pn.appendChild(bulletEl(drq.x,'נוספים',function(v){drq.x=v}));
+    }
+    var msg=mk('div','hr-msg');
+    var add=mk('button','fx-add','+ הוסף');
+    add.addEventListener('click',function(){
+     var days=daysOut(drq.days);
+     if(!drq.p.trim()){msg.textContent='כתוב את השדה הראשי';return}
+     if(type==='trip'&&!(drq.f.trim()||drq.t.trim())){msg.textContent='כתוב נקודת התחלה או סיום';return}
+     if(days.length&&!daysValid(days)){msg.textContent='לכל יום שבחרת, בחר חלק ביום או כתוב שעה';return}
+     var en={p:drq.p.trim(),d:days,x:drq.x.trim()?bulletize(drq.x):''};
+     if(type==='trip'){en.f=drq.f.trim();en.s=drq.s.map(function(x){return x.trim()}).filter(Boolean);en.t=drq.t.trim();en.v=drq.v;en.e=drq.e==='__manual'?drq.em.trim():(drq.e==='__none'?'':drq.e)}
+     if(type==='food'){en.l=drq.l.trim()}
+     st.req[type].push(en);resetDrq();draw();
+    });
+    pn.appendChild(add);pn.appendChild(msg);
+   }
+   function reqText(type,en){
+    var s2=en.p;
+    if(type==='trip'){if(en.f||en.t)s2+=' · '+(en.f||'')+(en.s&&en.s.length?' ← '+en.s.join(' ← '):'')+(en.t?' → '+en.t:'')+(en.v?' · '+en.v:'')}
+    if(type==='food'&&en.l)s2+=' · '+en.l;
+    if(en.d&&en.d.length)s2+=' · '+daysText(en.d);
+    if(en.o)s2+=' · פתוח למילוי';
+    return s2;
+   }
+   function renderSumView(text,cont){
+    String(text||'').split('\n').forEach(function(line){
+     if(!line.trim()){cont.appendChild(mk('div','sv-gap'));return}
+     if(line.indexOf('## ')===0){cont.appendChild(mk('div','sv-h',line.slice(3).trim()));return}
+     if(/^━+$/.test(line.trim())){cont.appendChild(mk('div','sv-hr'));return}
+     if(/^\s*•/.test(line)){cont.appendChild(mk('div','sv-item',line.replace(/^\s*•\s*/,'').trim()));return}
+     cont.appendChild(mk('div','sv-sub',line.trim()));
+    });
+   }
+   function sumToWa(t){return String(t||'').split('\n').map(function(line){
+    if(line.indexOf('## ')===0)return '*'+line.slice(3).trim()+'*';
+    if(/^\s*•/.test(line)){var body=line.replace(/^\s*•\s*/,'').trim();if(!body||body.indexOf('אין')===0)return '• '+body;return '• *'+body+'*'}
+    return line;
+   }).join('\n')}
+   function sumGen(){
+    var L=[];var NL='\n';
+    L.push('## סיכום דרישות ופערים 📋');
+    L.push('━━━━━━━━━━━━');
+    L.push('');
+    L.push('## 📌 פערים');
+    if(!st.list.length)L.push('• אין פערים');
+    st.list.forEach(function(gp){
+     L.push('• '+gp.g);
+     if(gp.r)L.push('   👤 אחראי: '+gp.r);
+     var tl=String(gp.tr||'').split('\n').map(function(x){return x.replace(/^\s*•\s*/,'').trim()}).filter(Boolean);
+     if(tl.length)L.push('   🛠️ טיפול: '+tl.join(' | '));
+     if(gp.u)L.push('   📞 פנייה ל: '+gp.u);
+    });
+    L.push('');
+    L.push('## 🚙 דרישות נסיעות');
+    if(!st.req.trip.length)L.push('• אין');
+    st.req.trip.forEach(function(en){
+     L.push('• '+en.p);
+     if(en.o)L.push('   ⏳ פתוח למילוי');
+     if(en.f||en.t||(en.s&&en.s.length))L.push('   📍 '+(en.f||'')+(en.s&&en.s.length?' ← '+en.s.join(' ← '):'')+(en.t?' → '+en.t:''));
+     if(en.v)L.push('   🚐 '+en.v);
+     if(en.d&&en.d.length)L.push('   📅 '+daysText(en.d));
+     if(en.e)L.push('   👥 מלווה: '+en.e);
+    });
+    L.push('');
+    L.push('## 🍽️ דרישות משיכות אוכל');
+    if(!st.req.food.length)L.push('• אין');
+    st.req.food.forEach(function(en){
+     L.push('• '+en.p);
+     if(en.l)L.push('   📍 '+en.l);
+     if(en.d&&en.d.length)L.push('   📅 '+daysText(en.d));
+     if(en.x)L.push('   ➕ '+en.x.replace(/\n/g,' | ').replace(/•\s*/g,'').trim());
+    });
+    L.push('');
+    L.push('## 📦 דרישות לוגיסטיות');
+    if(!st.req.log.length)L.push('• אין');
+    st.req.log.forEach(function(en){
+     L.push('• '+en.p);
+     if(en.d&&en.d.length)L.push('   📅 '+daysText(en.d));
+     if(en.x)L.push('   ➕ '+en.x.replace(/\n/g,' | ').replace(/•\s*/g,'').trim());
+    });
+    return L.join(NL);
+   }
+   function draw(){
+    box.textContent='';
+    if(!sub){
+     var g=mk('div','fx-grid');
+     [['gaps','פערים',st.list.length+' פערים'],['req','דרישות','']].forEach(function(s2){
+      var b=mk('button','fx-sq');b.style.setProperty('--c',s2[0]==='gaps'?GP_COL:'#0b7a85');
+      b.appendChild(mk('div','fx-n',s2[1]));
+      if(s2[0]==='gaps'){var gl2=mk('div','fx-lines');if(!st.list.length)gl2.appendChild(mk('div','fx-line fx-empty','אין עדיין'));st.list.slice(0,6).forEach(function(gp){gl2.appendChild(mk('div','fx-line',gp.g))});if(st.list.length>6)gl2.appendChild(mk('div','fx-line fx-empty','ועוד '+(st.list.length-6)));b.appendChild(gl2)}
+      else{var rl=mk('div','fx-lines');var all=[];['trip','food','log'].forEach(function(t){st.req[t].forEach(function(en){all.push(RQ_NAMES[t]+': '+reqText(t,en))})});if(!all.length)rl.appendChild(mk('div','fx-line fx-empty','אין עדיין'));all.slice(0,6).forEach(function(t){rl.appendChild(mk('div','fx-line',t))});if(all.length>6)rl.appendChild(mk('div','fx-line fx-empty','ועוד '+(all.length-6)));b.appendChild(rl)}
+      b.addEventListener('click',function(){sub=s2[0];resetDr();resetDrq();draw()});g.appendChild(b);
+     });
+     box.appendChild(g);
+     var sbar=mk('button','sum-bar','סיכום דרישות ופערים');
+     sbar.addEventListener('click',function(){sub='sum';draw()});
+     box.appendChild(sbar);
+     return;
+    }
+    if(sub==='sum'){
+     var sp=mk('div','hr-panel');
+     sp.appendChild(mk('div','hr-ph','סיכום דרישות ופערים'));
+     if(!st.sum)st.sum=sumGen();
+     var view=mk('div','sv-wrap');renderSumView(st.sum,view);sp.appendChild(view);
+     var ta=document.createElement('textarea');ta.className='hr-in sum-ta';ta.dir='rtl';ta.rows=16;ta.value=st.sum;ta.style.display='none';
+     ta.addEventListener('input',function(){st.sum=ta.value});
+     var ed=mk('button','hr-add','ערוך טקסט');
+     ed.addEventListener('click',function(){var open2=ta.style.display==='none';ta.style.display=open2?'block':'none';ed.textContent=open2?'סגור עריכה':'ערוך טקסט';if(!open2)draw()});
+     sp.appendChild(ed);sp.appendChild(ta);
+     var rf=mk('button','hr-add','רענן מהנתונים');rf.addEventListener('click',function(){st.sum=sumGen();draw()});sp.appendChild(rf);
+     var smsg=mk('div','hr-msg');
+     var ex=mk('button','fx-add','ייצוא לוואטסאפ');
+     ex.addEventListener('click',function(){
+      var t=sumToWa(st.sum);
+      var done=function(){smsg.textContent='הועתק. פתח וואטסאפ והדבק את ההודעה.'};
+      var fb=function(){var tmp=document.createElement('textarea');tmp.value=t;tmp.setAttribute('readonly','');tmp.style.position='fixed';tmp.style.top='-1000px';document.body.appendChild(tmp);tmp.select();var okc=false;try{okc=document.execCommand('copy')}catch(e){okc=false}document.body.removeChild(tmp);if(okc){done()}else{smsg.textContent='לא הצלחתי להעתיק. פתח עריכה וסמן את הטקסט להעתקה ידנית'}};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else{fb()}
+     });
+     sp.appendChild(ex);sp.appendChild(smsg);
+     var sb=mk('button','hr-fin','סיום עבודה על ריבוע זה');sb.addEventListener('click',function(){sub=null;draw()});sp.appendChild(sb);
+     box.appendChild(sp);
+     return;
+    }
+    if(sub==='req'){
+     var g2=mk('div','fx-grid');
+     ['trip','food','log'].forEach(function(t){
+      var b=mk('button','fx-sq');b.style.setProperty('--c',t==='trip'?'#7c3aed':(t==='food'?'#b45309':'#15803d'));
+      b.appendChild(mk('div','fx-n',RQ_NAMES[t]));
+      var ll=mk('div','fx-lines');if(!st.req[t].length)ll.appendChild(mk('div','fx-line fx-empty','אין עדיין'));
+      st.req[t].slice(0,6).forEach(function(en){ll.appendChild(mk('div','fx-line',reqText(t,en)))});
+      if(st.req[t].length>6)ll.appendChild(mk('div','fx-line fx-empty','ועוד '+(st.req[t].length-6)));
+      b.appendChild(ll);
+      b.addEventListener('click',function(){sub=t;resetDrq();draw()});g2.appendChild(b);
+     });
+     box.appendChild(g2);
+     var bk2=mk('button','hr-fin','סיום עבודה על ריבוע זה');bk2.addEventListener('click',function(){sub=null;resetDr();resetDrq();draw()});box.appendChild(bk2);
+     return;
+    }
+    var pn=mk('div','hr-panel');
+    if(sub==='gaps'){
+     pn.appendChild(mk('div','hr-ph','פערים'));drawGaps(pn);
+     var bk=mk('button','hr-fin','סיום עבודה על ריבוע זה');bk.addEventListener('click',function(){sub=null;resetDr();draw()});pn.appendChild(bk);
+    }else{
+     pn.appendChild(mk('div','hr-ph',RQ_NAMES[sub]));
+     pn.appendChild(mk('div','hr-lbl',RQ_SUB[sub]));
+     drawReqBuilder(pn,sub);
+     var bk3=mk('button','hr-fin','סיום עבודה על ריבוע זה');bk3.addEventListener('click',function(){sub='req';resetDrq();draw()});pn.appendChild(bk3);
+    }
+    box.appendChild(pn);
+   }
+   tas.gpDraw=draw;tas.gpSetSub=function(v){sub=v};
+   draw();
+  }
+  function renderAir(cur,tas,el){
+   var st={};PK_FIELDS.air.forEach(function(c){var a=hrParse(cur[c],[]);st[c]=Array.isArray(a)?a:[]});
+   var open=null;var box=mk('div','');el.appendChild(box);tas.airState=st;tas.airDraw=function(){draw()};
+   var dr={i:'',days:{},x:'',n:''};
+   var airMsg=mk('div','hr-msg');
+   function rst(){dr={i:'',days:{},x:'',n:''}}
+   function airLabel(c){return c==='ממשק אמל״ח'?'אמל״ח':'בית ספר'}
+   function airInp(val,ph,fn){var i=document.createElement('input');i.type='text';i.className='hr-in';i.placeholder=ph;i.value=val||'';i.addEventListener('input',function(){fn(i.value)});return i}
+   function airBul(val,label,fn){var t=mk('div','pk-box');t.contentEditable='true';t.dir='rtl';t.setAttribute('aria-label',label);fillBox(t,val.trim()?bulletize(val):'• ',false);t.addEventListener('keydown',boxKey);t.addEventListener('focus',function(){if(!t.innerText.trim())fillBox(t,'• ',false)});t.addEventListener('input',function(){fn(t.innerText)});return t}
+   function airDaysOut(){return Object.keys(dr.days).map(Number).sort(function(a,b){return a-b}).map(function(i){return {d:i,p:Object.keys(dr.days[i].p).map(Number).sort(function(a,b){return a-b}),h:(dr.days[i].h||'').trim()}})}
+   function airLines(c){var L=[];st[c].forEach(function(en){en.d.forEach(function(b){L.push(HR_DAYS[b.d]+': '+en.i)})});return L}
+   function airWa(){
+    var L=['*ממשק אווירה* ✈️','━━━━━━━━━━━━',''];
+    PK_FIELDS.air.forEach(function(c){
+     L.push(c==='ממשק אמל״ח'?'*🔫 אמל״ח*':'*🏫 בית ספר*');
+     if(!st[c].length)L.push('• אין');
+     st[c].forEach(function(en){
+      L.push('• *'+en.i+'*');
+      if(en.d.length)L.push('   📅 '+en.d.map(fxDayText).join(' | '));
+      if(en.x)L.push('   📝 '+en.x);
+      if(en.n)L.push('   ➕ '+en.n.replace(/\n/g,' | ').replace(/•\s*/g,'').trim());
+     });
+     L.push('');
+    });
+    return L.join('\n');
+   }
+   function copyAir(){
+    var t=airWa();
+    var done=function(){airMsg.textContent='הועתק. פתח וואטסאפ והדבק את ההודעה.'};
+    var fb=function(){var tmp=document.createElement('textarea');tmp.value=t;tmp.setAttribute('readonly','');tmp.style.position='fixed';tmp.style.top='-1000px';document.body.appendChild(tmp);tmp.select();var okc=false;try{okc=document.execCommand('copy')}catch(e){okc=false}document.body.removeChild(tmp);if(okc){done()}else{airMsg.textContent='לא הצלחתי להעתיק'}};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else{fb()}
+   }
+   function draw(){
+    box.textContent='';
+    var g=mk('div','fx-grid');
+    PK_FIELDS.air.forEach(function(c){
+     var b=mk('button','fx-sq'+(open===c?' on':''));b.style.setProperty('--c',c==='ממשק אמל״ח'?'#15803d':'#4f46e5');
+     b.appendChild(mk('div','fx-n',airLabel(c)));
+     var L=airLines(c);var sl=mk('div','fx-lines');
+     if(!L.length)sl.appendChild(mk('div','fx-line fx-empty','אין עדיין'));
+     L.slice(0,6).forEach(function(t){sl.appendChild(mk('div','fx-line',t))});
+     if(L.length>6)sl.appendChild(mk('div','fx-line fx-empty','ועוד '+(L.length-6)));
+     b.appendChild(sl);
+     b.addEventListener('click',function(){open=(open===c)?null:c;rst();draw()});
+     g.appendChild(b);
+    });
+    box.appendChild(g);
+    var ex=mk('button','sum-bar','ייצוא לוואטסאפ');
+    ex.addEventListener('click',copyAir);
+    box.appendChild(ex);box.appendChild(airMsg);
+    if(open){
+     var pn=mk('div','hr-panel');
+     pn.appendChild(mk('div','hr-ph',airLabel(open)));
+     st[open].forEach(function(en,idx){
+      var r=mk('div','hr-done');
+      r.appendChild(mk('span','',en.i+' · '+en.d.map(function(b){return fxDayText(b)}).join(' | ')));
+      var x=mk('button','hr-x','הסר');x.addEventListener('click',function(){st[open].splice(idx,1);draw()});r.appendChild(x);pn.appendChild(r);
+     });
+     pn.appendChild(mk('div','hr-h','הוספה'));
+     pn.appendChild(mk('div','hr-lbl','הממשק'));
+     pn.appendChild(airInp(dr.i,'כתוב את הממשק',function(v){dr.i=v}));
+     pn.appendChild(mk('div','hr-lbl','תזמון - בחר ימים'));
+     var db=mk('div','hr-chk');
+     HR_DAYS.forEach(function(d,i){var l=mk('label','');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!dr.days[i];cb.addEventListener('change',function(){if(cb.checked)dr.days[i]={p:{},h:''};else delete dr.days[i];draw()});l.appendChild(cb);l.appendChild(document.createTextNode(' '+d));db.appendChild(l)});
+     pn.appendChild(db);
+     Object.keys(dr.days).map(Number).sort(function(a,b){return a-b}).forEach(function(i){
+      var blk=mk('div','hr-day');blk.appendChild(mk('div','hr-dh',HR_DAYS[i]));
+      var pb=mk('div','hr-chk');
+      HR_PARTS.forEach(function(p,pi){var l=mk('label','');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!dr.days[i].p[pi];cb.addEventListener('change',function(){if(cb.checked)dr.days[i].p[pi]=true;else delete dr.days[i].p[pi]});l.appendChild(cb);l.appendChild(document.createTextNode(' '+p));pb.appendChild(l)});
+      blk.appendChild(pb);
+      blk.appendChild(airInp(dr.days[i].h,'או שעה, למשל 08:30',function(v){dr.days[i].h=v}));
+      pn.appendChild(blk);
+     });
+     pn.appendChild(mk('div','hr-lbl','פירוט'));
+     pn.appendChild(airInp(dr.x,'פירוט',function(v){dr.x=v}));
+     pn.appendChild(mk('div','hr-lbl','נוספים'));
+     pn.appendChild(airBul(dr.n,'נוספים',function(v){dr.n=v}));
+     var msg=mk('div','hr-msg');
+     var add=mk('button','fx-add','+ הוסף');
+     add.addEventListener('click',function(){
+      var days=airDaysOut();
+      if(!dr.i.trim()){msg.textContent='כתוב את הממשק';return}
+      if(!days.length){msg.textContent='בחר לפחות יום אחד';return}
+      if(days.some(function(b){return !b.p.length&&!b.h})){msg.textContent='לכל יום שבחרת, בחר חלק ביום או כתוב שעה';return}
+      st[open].push({i:dr.i.trim(),d:days,x:dr.x.trim(),n:dr.n.trim()?bulletize(dr.n):''});
+      rst();draw();
+     });
+     pn.appendChild(add);pn.appendChild(msg);
+     var fin=mk('button','hr-fin','סיום עבודה על ריבוע זה');fin.addEventListener('click',function(){open=null;rst();draw()});pn.appendChild(fin);
+     box.appendChild(pn);
+    }
+   }
+   draw();
+  }
+  function fillBox(d,val,faint){d.textContent='';String(val).split('\n').forEach(function(ln,i){if(i)d.appendChild(document.createElement('br'));var sp=document.createElement('span');sp.textContent=ln;if(faint){sp.className='gh';sp.setAttribute('data-orig',ln)}d.appendChild(sp)})}
+  var ZW='​';
+  function loadBox(d,str,allGhost){
+   var out=[];
+   String(str||'').split('\n').forEach(function(l){
+    var g=!!allGhost||l.charAt(0)===ZW;
+    var t=l.replace(/^​/,'').replace(/\s+$/,'');
+    if(!t.trim())return;
+    t=/^\s*•/.test(t)?t.replace(/^\s*•\s*/,'• '):'• '+t.trim();
+    out.push({t:t,g:g});
+   });
+   if(!out.length)out.push({t:'• ',g:false});
+   d.textContent='';
+   out.forEach(function(o,i){if(i)d.appendChild(document.createElement('br'));var sp=document.createElement('span');sp.textContent=o.t;if(o.g){sp.className='gh';sp.setAttribute('data-orig',o.t)}d.appendChild(sp)});
+  }
+  function serializeBox(d){
+   var lines=[];var cur={t:'',g:false};
+   function cut(){lines.push(cur);cur={t:'',g:false}}
+   function walk(n){
+    if(n.nodeType===3){cur.t+=n.textContent;return}
+    if(n.nodeType!==1)return;
+    if(n.tagName==='BR'){cut();return}
+    if(n.tagName==='DIV'){cut();for(var k=0;k<n.childNodes.length;k++)walk(n.childNodes[k]);cut();return}
+    if(n.tagName==='SPAN'&&n.classList.contains('gh')){cur.g=true;cur.t+=n.textContent;return}
+    for(var i=0;i<n.childNodes.length;i++)walk(n.childNodes[i]);
+   }
+   for(var i=0;i<d.childNodes.length;i++)walk(d.childNodes[i]);
+   cut();
+   var out=[];
+   lines.forEach(function(l){
+    var t=l.t.replace(/ /g,' ').replace(/\s+$/,'');
+    if(!t.trim()||t.trim()==='•')return;
+    t=/^\s*•/.test(t)?t.replace(/^\s*•\s*/,'• '):'• '+t.trim();
+    out.push((l.g?ZW:'')+t);
+   });
+   return out.join('\n');
+  }
+  function ghostIn(box,pre){
+   if(pre===undefined)pre='• ';
+   box.addEventListener('input',function(){
+    var sel=window.getSelection();
+    box.querySelectorAll('span.gh').forEach(function(sp){
+     var o=sp.getAttribute('data-orig');if(o===null)return;
+     var t=sp.textContent;if(t===o)return;
+     var p=0;while(p<o.length&&p<t.length&&o.charAt(p)===t.charAt(p))p++;
+     var s=0;while(s<o.length-p&&s<t.length-p&&o.charAt(o.length-1-s)===t.charAt(t.length-1-s))s++;
+     var typed=t.slice(p,t.length-s);
+     sp.classList.remove('gh');sp.removeAttribute('data-orig');
+     sp.textContent=pre+typed.replace(/^\s*•?\s*/,'');
+     if(sel){var r=document.createRange();r.selectNodeContents(sp);r.collapse(false);sel.removeAllRanges();sel.addRange(r)}
+    });
+   });
+  }
+  function caretOutGhost(){
+   var sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+   var n=sel.anchorNode;var e2=n&&(n.nodeType===3?n.parentNode:n);
+   var sp=e2&&e2.closest?e2.closest('span.gh'):null;if(!sp)return;
+   var r=document.createRange();r.setStartAfter(sp);r.collapse(true);sel.removeAllRanges();sel.addRange(r);
+  }
+  function persistOrd(msg){
+   if(!ordDb){msg.textContent='האחסון לא זמין במכשיר הזה';return}
+   var ref=ordDb.doc('orders/'+YEAR+'-w'+pad(sel));
+   var p=x?ref.update({pk:pk}):ref.set({year:YEAR,week:sel,raw:'',title:'',sections:[],pk:pk});
+   p.then(function(){msg.textContent='נשמר'},function(){msg.textContent='השמירה נכשלה'});
+  }
+  var SD_SRC={'דרך':'#15803d','גנרי':'#64748b','גורם כללי':'#0b7a85','פלגה':'#b45309','יחידה':'#7c3aed','ידני':'#334155'};
+  var SD_P=['בוקר','צהריים','ערב','נוספים'];
+  function sdSlot(it){return (it.p===-1||it.p===undefined)?3:it.p}
+  function sdPName(it){var s=sdSlot(it);return s===3?(it.h?it.h:'נוספים'):SD_P[s]}
+  function genItems(){
+   var out=[];var g=window.GEN_GRID||null;
+   if(!g)return out;
+   ['בוקר','צהריים','ערב'].forEach(function(pn,pi){(g[pn]||[]).forEach(function(cell,di){if(!cell)return;String(cell).split(' | ').forEach(function(t){t=t.trim();if(t)out.push({src:'גנרי',t:t,d:di,p:pi,h:''})})})});
+   return out;
+  }
+  function renderSched(cur,tas,el){
+   var S=hrParse(cur['לו״ז סופי'],[]);if(!Array.isArray(S))S=[];
+   tas.schedState=S;
+   var box=mk('div','');el.appendChild(box);
+   var msg=mk('div','hr-msg');
+   var drag=null;var focusItem=null;
+   function has(it){return S.some(function(s){return s.src===it.src&&s.t===it.t&&s.d===it.d&&sdSlot(s)===sdSlot(it)})}
+   function addGen(){var n=0;genItems().forEach(function(it){if(!S.some(function(s){return s.src==='גנרי'&&s.t===it.t})){S.push(it);n++}});return n}
+   if(!cur['לו״ז סופי נטען']){addGen()}
+   function pull(){
+    var fx=secVal(pk,'factors');var n=0;
+    [[PK_FIELDS.factors[0],'גורם כללי'],[PK_FIELDS.factors[1],'פלגה'],[PK_FIELDS.factors[2],'יחידה']].forEach(function(c){
+     var evs=hrParse(fx[c[0]],[]);if(!Array.isArray(evs))return;
+     evs.forEach(function(ev){(ev.d||[]).forEach(function(b){
+      var ps=b.p||[];
+      ps.forEach(function(pi){var it={src:c[1],t:ev.e||'',d:b.d,p:pi,h:''};if(!has(it)){S.push(it);n++}});
+      if(!ps.length&&b.h){var it2={src:c[1],t:b.h+' · '+(ev.e||''),d:b.d,p:3,h:''};if(!has(it2)){S.push(it2);n++}}
+     })})
+    });
+    msg.textContent=n?'נוספו '+n+' פריטים מהתכנון. לחץ שמור כדי לשמור.':'אין פריטים חדשים מהתכנון';
+    draw();
+   }
+   function zone(cls,onDrop){
+    var z=mk('div',cls);
+    z.addEventListener('dragover',function(e){e.preventDefault()});
+    z.addEventListener('drop',function(e){e.preventDefault();if(drag){var dd=drag;drag=null;onDrop(dd)}});
+    return z;
+   }
+   function card(it){
+    var c=mk('div','sd-it');c.draggable=true;
+    c.addEventListener('dragstart',function(e){drag=it;try{e.dataTransfer.setData('text/plain','x')}catch(err){}});
+    c.addEventListener('dragend',function(){drag=null});
+    var ti=document.createElement('input');ti.type='text';ti.className='hr-in';ti.placeholder='נושא';ti.value=it.t||'';ti.addEventListener('input',function(){it.t=ti.value});
+    if(it===focusItem){focusItem=null;setTimeout(function(){ti.focus()},0)}
+    c.appendChild(ti);
+    return c;
+   }
+   function draw(){
+    box.textContent='';
+    box.appendChild(mk('div','sub','בכל משבצת רשום רק הנושא. גרור נושא למשבצת אחרת, לבנק או לאשפה.'));
+    var bt=mk('button','sum-bar','משוך מהתכנון (גורמים משפיעים, לוז פלגה, לוז יחידה)');bt.addEventListener('click',pull);box.appendChild(bt);
+    var bg=mk('button','sum-bar','הוסף לוז גנרי מהגאנט (שבוע גנרי)');bg.addEventListener('click',function(){var n=addGen();msg.textContent=n?'נוספו '+n+' פריטים מהלוז הגנרי. לחץ שמור כדי לשמור.':'הלוז הגנרי כבר נמצא בלו״ז';draw()});box.appendChild(bg);
+    box.appendChild(msg);
+    var sc=mk('div','sd-scroll');var g=mk('div','sd-grid');
+    g.appendChild(mk('div','sd-h',''));
+    HR_DAYS.forEach(function(dn){g.appendChild(mk('div','sd-h',dn))});
+    SD_P.forEach(function(pn,pi){
+     g.appendChild(mk('div','sd-rl',pn));
+     HR_DAYS.forEach(function(dn,di){
+      var cell=zone('sd-cell',function(dd){dd.d=di;dd.p=pi;draw()});
+      S.forEach(function(it){if(it.d===di&&sdSlot(it)===pi)cell.appendChild(card(it))});
+      var ad=mk('button','sd-add','+');ad.addEventListener('click',function(){var ni={src:'ידני',t:'',d:di,p:pi,h:''};S.push(ni);focusItem=ni;draw()});
+      cell.appendChild(ad);g.appendChild(cell);
+     });
+    });
+    sc.appendChild(g);box.appendChild(sc);
+    box.appendChild(mk('div','hr-h','בנק - דברים שעוד לא ידוע איפה לשים'));
+    var bank=zone('sd-bank',function(dd){dd.d=-1;dd.p=0;draw()});
+    S.forEach(function(it){if(it.d===-1)bank.appendChild(card(it))});
+    var ba=mk('button','sd-add','+ הוסף לבנק');ba.addEventListener('click',function(){var ni={src:'ידני',t:'',d:-1,p:0,h:''};S.push(ni);focusItem=ni;draw()});
+    bank.appendChild(ba);box.appendChild(bank);
+    box.appendChild(mk('div','hr-h','אשפה'));
+    var trash=zone('sd-trash',function(dd){var k=S.indexOf(dd);if(k>=0)S.splice(k,1);draw()});
+    trash.appendChild(mk('div','sd-tx','גרור לכאן כדי למחוק'));
+    box.appendChild(trash);
+   }
+   tas.schedDraw=draw;
+   draw();
+  }
+  function boxInput(){var sel=window.getSelection();if(!sel||!sel.rangeCount)return;var n=sel.anchorNode;var e2=n&&(n.nodeType===3?n.parentNode:n);if(e2&&e2.classList&&e2.classList.contains('gh'))e2.classList.remove('gh')}
+  function boxKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();caretOutGhost();document.execCommand('insertHTML',false,'<br>• ')}}
+  function bulletBox(t,f,val,faint){t.value=val;if(faint){t.style.color='var(--mute)';t.addEventListener('input',function(){t.style.color=''},{once:true})}t.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var a=t.selectionStart,b=t.selectionEnd,v=t.value;t.value=v.slice(0,a)+'\n• '+v.slice(b);t.selectionStart=t.selectionEnd=a+3}});t.addEventListener('focus',function(){if(!t.value.trim())t.value='• '})}
+  if(!pkSec){
+   var pg=mk('div','pk-grid');
+   PK_SECS.forEach(function(s){
+    var b=mk('button',s[0]==='sched'?'pk-tile pk-wide':'pk-tile');
+    b.style.setProperty('--c',PK_COL[s[0]]);
+    b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24"><path d="'+PK_ICO[s[0]]+'"/></svg>');
+    var tx=mk('div','');tx.style.display='flex';tx.style.flexDirection='column';tx.style.gap='2px';tx.style.minWidth='0';tx.style.width='100%';
+    tx.appendChild(mk('div','pk-n',s[1]));
+    tx.appendChild(mk('div','pk-d',PK_SUB[s[0]]));
+    var pv=prevText(pk,s[0]);
+    if(pv)tx.appendChild(mk('div','pk-d',pv.slice(0,60)));
+    b.appendChild(tx);
+    b.addEventListener('click',function(){pkSec=s[0];renderDetail()});
+    pg.appendChild(b)});
+   el.appendChild(pg);
+  }else{
+   var secName='';PK_SECS.forEach(function(s){if(s[0]===pkSec)secName=s[1]});
+   el.appendChild(mk('h3','',secName));
+   var cur=secVal(pk,pkSec);var fields=PK_FIELDS[pkSec];var tas={};
+   if(pkSec==='goals'){renderGoals(cur,tas,el)}else if(pkSec==='hr'){renderHR(cur,tas,el)}else if(pkSec==='factors'){renderFactors(cur,tas,el)}else if(pkSec==='gaps'){renderGaps(cur,tas,el)}else if(pkSec==='air'){renderAir(cur,tas,el)}else if(pkSec==='sched'){renderSched(cur,tas,el)}else fields.forEach(function(f){
+    var lb=mk('div','',f);lb.style.fontWeight='700';lb.style.marginTop='12px';el.appendChild(lb);
+    var init=(cur[f]!==undefined)?cur[f]:((PK_DEF[pkSec]||{})[f]||'');
+    var t=mk('div','pk-box');t.contentEditable='true';t.dir='rtl';t.setAttribute('aria-label',f);
+    loadBox(t,init,cur[f]===undefined&&!!((PK_DEF[pkSec]||{})[f]));ghostIn(t);
+    t.addEventListener('keydown',boxKey);
+    t.addEventListener('focus',function(){if(!t.innerText.trim())fillBox(t,'• ',false)});
+    el.appendChild(t);tas[f]=t});
+   var pk2=mk('select');pk2.style.marginTop='16px';pk2.style.width='100%';
+   pk2.appendChild(mk('option','','טען טיוטה משבוע קודם...'));
+   var anyFilled=function(o){var q=(o&&o.pk)||{};return Object.keys(q).some(function(sec){var v=q[sec];if(v&&typeof v==='object')return Object.keys(v).some(function(f){return realVal(v[f])});return realVal(v)})};
+   Object.keys(ordMap).filter(function(k){return k!==YEAR+'-w'+pad(sel)&&anyFilled(ordMap[k])}).sort(function(a,b){return ordMap[b].week-ordMap[a].week}).forEach(function(k){var o=mk('option','','שבוע '+ordMap[k].week);o.value=k;pk2.appendChild(o)});
+   var pm=mk('span','sub');pm.style.display='block';pm.style.marginTop='6px';
+   pk2.addEventListener('change',function(){if(!pk2.value)return;var src=secVal(ordMap[pk2.value].pk,pkSec);writeSec(src);pm.textContent='נטענה טיוטה משבוע '+ordMap[pk2.value].week+'. היא תישמר רק אחרי שמור.'});
+   el.appendChild(pk2);el.appendChild(pm);
+   var sv2=mk('button','btn','שמור');sv2.style.marginTop='8px';var msg2=mk('span','sub');msg2.style.marginInlineStart='10px';
+   sv2.addEventListener('click',function(){if(!ordDb){msg2.textContent='האחסון לא זמין במכשיר הזה';return}
+    var nv=readSec();
+    var np={};Object.keys(pk).forEach(function(k){np[k]=pk[k]});np[pkSec]=nv;
+    var ref=ordDb.doc('orders/'+YEAR+'-w'+pad(sel));
+    var p=x?ref.update({pk:np}):ref.set({year:YEAR,week:sel,raw:'',title:'',sections:[],pk:np});
+    p.then(function(){msg2.textContent='נשמר'},function(){msg2.textContent='השמירה נכשלה'})});
+   el.appendChild(sv2);el.appendChild(msg2);
+  }
+ }else if(tab==='tasks'){
+  var TK=(x&&x.tasks)||[];
+  if(!TK.length){el.appendChild(mk('p','sub','אין משימות לשבוע הזה.'))}
+  ['אישי','צוותי'].forEach(function(g){var l=TK.filter(function(t){return t.group===g});if(!l.length)return;
+   var nd=l.filter(function(t){return t.done}).length;var d=mk('details');d.open=true;d.appendChild(mk('summary','',g+' ('+nd+'/'+l.length+')'));
+   l.forEach(function(t){var r=mk('div','',(t.done?'✓ ':'☐ ')+t.text+(t.owner?' ('+t.owner+')':''));if(t.done)r.style.opacity='.6';d.appendChild(r)});el.appendChild(d)});
+ }else{
+  var Ls=tab==='msgs'?((x&&x.lists)||[]):((x&&x.status)||[]).concat((x&&x.gear)||[]);
+  if(!Ls.length){el.appendChild(mk('p','sub',tab==='msgs'?'אין מסרים לשבוע הזה.':'אין סטטוס או ציוד לשבוע הזה.'))}
+  Ls.forEach(function(L){listBlock(el,L)});
+ }
+}
+function renderGantt(){
+ var el=document.getElementById('gdoc');if(!el)return;el.textContent='';
+ var g=ganttDoc;
+ if(!g){el.appendChild(mk('div','empty','הגאנט עדיין לא נטען.'));return}
+ el.appendChild(mk('h2','',g.title||'גאנט'));
+ el.appendChild(mk('div','legend','עודכן: '+(g.updated||'')+(g.source?' · מקור: '+g.source:'')));
+ if(g.overview)el.appendChild(mk('p','sub',g.overview));
+ (g.weeks||[]).forEach(function(w){
+  var d=mk('details','gnt-week');
+  var head='שבוע '+w.week+(w.title?' · '+w.title:'')+(w.status?' — '+w.status:'');
+  d.appendChild(mk('summary','',head));
+ SLIDES.forEach(function(s){if(WEEK_OF[s[2]]===w.week)d.appendChild(slideFig(s))});
+  (w.goals||[]).forEach(function(s){d.appendChild(mk('div','','• '+s))});
+  if(w.daily_notes)d.appendChild(mk('div','legend',w.daily_notes));
+  if(w.notes)d.appendChild(mk('div','legend',w.notes));
+  if(w.subplans){Object.keys(w.subplans).forEach(function(k){var p=w.subplans[k];var q=mk('div','');q.style.marginTop='8px';q.appendChild(mk('div','','▸ '+k+(p.status?' — '+p.status:'')));(p.goals||[]).forEach(function(s){q.appendChild(mk('div','','   • '+s))});d.appendChild(q)})}
+  el.appendChild(d)});
+ if(g.gaps_table){
+  var t=g.gaps_table;
+  el.appendChild(mk('h2','','פערי הסמכות לפי חוליה'));
+  var tb=mk('table','gnt-table');
+  var hr=mk('tr');hr.appendChild(mk('th'));t.columns.forEach(function(c){hr.appendChild(mk('th','',c))});tb.appendChild(hr);
+  Object.keys(t.rows).forEach(function(r){var tr=mk('tr');tr.appendChild(mk('td','',r));t.columns.forEach(function(c){tr.appendChild(mk('td','',t.rows[r][c]||''))});tb.appendChild(tr)});
+  el.appendChild(tb);
+ }
+ if(g.notes_general)el.appendChild(mk('p','legend',g.notes_general));
+ el.appendChild(mk('h2','','שקופיות נוספות'));
+ var gal=mk('div','');gal.style.cssText='display:grid;grid-template-columns:1fr;gap:12px;margin-top:8px';
+ SLIDES.forEach(function(s){if(!WEEK_OF[s[2]])gal.appendChild(slideFig(s))});
+ el.appendChild(gal);
+}
+var PEOPLE=[];
+function renderPeople(){
+ var pe=document.getElementById('ppl');
+ if(!pe){pe=document.createElement('div');pe.id='ppl';pe.style.display='none';document.querySelector('.wrap').appendChild(pe)}
+ var on=(location.hash||'').replace('#','')==='people';
+ pe.style.display=on?'block':'none';
+ if(!on)return;
+ pe.textContent='';
+ pe.appendChild(mk('h1','','כוח אדם'));
+ pe.appendChild(navBar());
+ if(!PEOPLE.length){pe.appendChild(mk('div','empty','אין עדיין אנשים ברשימה.'));return}
+ PEOPLE.forEach(function(P){
+  var d=mk('details');d.style.cssText='background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px';
+  var sm=mk('summary','',P.name+(P.role?' · '+P.role:''));sm.style.fontWeight='700';sm.style.cursor='pointer';d.appendChild(sm);
+  (P.items||[]).forEach(function(i){var r=mk('div','','שבוע '+i.w+': '+i.text);r.style.marginTop='6px';d.appendChild(r)});
+  pe.appendChild(d)});
+}
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.go})});
+function navBack(){var h=(location.hash||'').replace('#','');if(h==='orders'){if(pkSec){pkSec=null;renderDetail();return}if(ordOpen){ordOpen=false;ordShow();renderGrid();return}}if(h==='gantt'&&window.scBack&&window.scBack())return;location.hash='home'}
+function navBar(){var d=mk('div','topnav');var a=mk('button','','→');a.setAttribute('aria-label','חזרה');a.addEventListener('click',navBack);var hb=mk('button','');hb.setAttribute('aria-label','לדף הבית');hb.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z M9 20v-6h6v6"/></svg>';hb.addEventListener('click',function(){location.hash='home'});d.appendChild(a);d.appendChild(hb);return d}
+document.getElementById('topnav').appendChild(navBar());
+window.addEventListener('hashchange',route);
+document.getElementById('date').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function initSchedules(CONT){
+var NAV=document.createElement('div');NAV.className='sc-nav';CONT.appendChild(NAV);
+var TTL=document.createElement('h2');TTL.className='sc-ttl';CONT.appendChild(TTL);
+var app=document.createElement('div');app.className='sc-app';CONT.appendChild(app);
+var EB=document.createElement('div');EB.className='sc-eb';CONT.appendChild(EB);
+var TOG=document.createElement('button');TOG.className='sc-small sc-quiet';EB.appendChild(TOG);
+var TB=document.createElement('div');TB.className='sc-tb';TB.style.display='none';EB.appendChild(TB);
+var ST=document.createElement('div');ST.className='sc-st';EB.appendChild(ST);
+function setSt(m){ST.textContent=m}
+var PATH=[];var EDIT=false;var DETAIL=false;var VIEWS={};var SAVE_T=null;
+function go(p){PATH=p;EDIT=false;route()}
+window.scBack=function(){if(PATH.length){go(PATH.slice(0,-1));return true}return false};
+function btn(t,cls,fn){var b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;return b}
+function navRender(){NAV.textContent=''}
+function applyEdit(){var on=EDIT&&DETAIL;app.contentEditable=on?'true':'false';TB.style.display=on?'flex':'none';TOG.style.display=DETAIL?'':'none';TOG.textContent=EDIT?'סיום עריכה':'✎ עריכה'}
+TOG.onclick=function(){EDIT=!EDIT;applyEdit()};
+function viewKey(){return 'p:'+PATH.join('/')}
+function restoreView(){var k=viewKey();if(VIEWS[k]!==undefined){app.innerHTML=VIEWS[k]}else{applyVals()}}
+function saveView(){if(app.contentEditable!=='true')return;var t=app.querySelector('[data-wid]');if(t){var wid=t.getAttribute('data-wid');var o={};t.querySelectorAll('[data-f]').forEach(function(x){o[x.getAttribute('data-f')]=x.textContent});TILEDATA[wid]=o}VIEWS[viewKey()]=app.innerHTML;if(!DB){setSt('לא מחובר לאחסון: השינויים נשמרו רק בחלון הזה');return}setSt('שומר...');try{var p=DB.doc('fills/all').set({vals:LASTVALS,views:VIEWS,tiles:TILEDATA});if(p&&p.then){p.then(function(){setSt('נשמר')},function(){setSt('השמירה נכשלה, נסה שוב')})}else{setSt('נשמר')}}catch(e){setSt('השמירה נכשלה, נסה שוב')}}
+app.addEventListener('input',function(){clearTimeout(SAVE_T);SAVE_T=setTimeout(saveView,800)});
+app.addEventListener('focusout',function(){saveView()});
+function tblOp(op){
+ var s=window.getSelection();if(!s||!s.anchorNode)return;
+ var el=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement;
+ var td=el&&el.closest?el.closest('td,th'):null;if(!td)return;
+ var tr=td.parentElement,tbl=tr.closest('table');var idx=Array.prototype.indexOf.call(tr.cells,td);
+ if(op==='addRow'){var nr=tr.cloneNode(true);Array.prototype.forEach.call(nr.cells,function(c){c.textContent=''});tr.parentNode.insertBefore(nr,tr.nextSibling)}
+ else if(op==='delRow'){if(tbl.rows.length>1)tr.parentNode.removeChild(tr)}
+ else if(op==='addCol'){Array.prototype.forEach.call(tbl.rows,function(r){var c=r.cells[idx];if(!c)return;var n=document.createElement(c.tagName);r.insertBefore(n,c.nextSibling)})}
+ else if(op==='delCol'){Array.prototype.forEach.call(tbl.rows,function(r){var c=r.cells[idx];if(c&&r.cells.length>1)r.removeChild(c)})}
+ saveView();
+}
+function buildTB(){
+ TB.textContent='';
+ var items=[['cmd','bold','<b>ב</b>','מודגש'],['cmd','italic','<i>נ</i>','נטוי'],['cmd','underline','<u>ק</u>','קו תחתון'],['cmd','insertUnorderedList','• רשימה','רשימת נקודות'],['cmd','insertOrderedList','1. רשימה','רשימה ממוספרת'],['cmd','justifyCenter','מרכז','יישור למרכז'],['cmd','fontSize:5','גדול','הגדל'],['cmd','fontSize:3','רגיל','רגיל'],['cmd','fontSize:2','קטן','הקטן'],['cmd','hiliteColor:#fff3a0','הדגשה','הדגשה צהובה'],['cmd','removeFormat','נקה עיצוב','נקה עיצוב'],['cmd','undo','↶','בטל'],['cmd','redo','↷','בצע שוב'],['tbl','addRow','+ שורה','שורה חדשה בטבלה'],['tbl','addCol','+ עמודה','עמודה חדשה בטבלה'],['tbl','delRow','− שורה','מחיקת שורה'],['tbl','delCol','− עמודה','מחיקת עמודה']];
+ items.forEach(function(x){
+  var b=document.createElement('button');b.className='sc-tbb';b.innerHTML=x[2];b.title=x[3];
+  b.onmousedown=function(e){e.preventDefault()};
+  b.onclick=function(){
+   if(x[0]==='tbl'){tblOp(x[1])}
+   else if(x[1].indexOf(':')>0){var q=x[1].split(':');document.execCommand(q[0],false,q[1])}
+   else{document.execCommand(x[1],false,null)}
+   saveView();
+  };
+  TB.appendChild(b);
+ });
+ var c=document.createElement('input');c.type='color';c.title='צבע אותיות';c.className='sc-tbc';c.value='#14272b';
+ c.oninput=function(){document.execCommand('foreColor',false,c.value)};
+ c.onchange=function(){saveView()};
+ TB.appendChild(c);
+}
+buildTB();
+var DAYS=['ראשון','שני','שלישי','רביעי','חמישי'];
+var WEEKS=[
+{id:'41',n:41,title:'העלאת כשירות ייעודית',goals:['כלל הצוות מוסמך על אלפא, אורין ברמת היחידה','קידום הסמכות לקראת החוליות הייעודיות- מאטריס'],
+ grid:{'בוקר':['הגעה מהבית','שיעורים עיוניים אלפא | אורין | מאטריס','מעשי אלפא | אורין | מאטריס','בוקר צוות','שיחת צוות | סכמ״ש'],
+  'צהריים':['פתח״ש |','שיעורים עיוניים אלפא | אורין | מאטריס','מעשי אלפא | אורין | מאטריס','אימון אמל״ח','ט״ט צוותי'],
+  'ערב':['סיכומים צוותיים','סיכום','מבחן מעשי אלפא | אורין | מאטריס','אימון רפמ״צ',null]},
+ note:'חותמה: לא קרה לאור כניסה לנוה״ק ויהי אור.'},
+{id:'42',n:42,title:'מבצעי',goals:['יצירת עצמאות ושיטתיות בעבודת דבור ✓','עטלף- ממסור | תקיפת עטלף סיב במקביל ✗','הנחות- חסימת צירים ✗ | הנחת מצלמה- בפלטפורמות- אלפא מוסרת ✓ | ממסור עטלף','מערכת AR באיבו ✗','חפיפה נבון בחוליית הגלבוע ✗','חפיפה של ברבש וגולומב בחוליית בזלת ✓','תיעוד עמדה מבצעית ✓','דיוק צ׳ק ליסטים תקיפה ✗','יצירת צ׳ק ליסט דבור ✓'],
+ grid:null,note:'בשקופית הישגים בלבד, בלי לוז יומי. חותמה: קרה.'},
+{id:'43',n:43,title:'הסמכות',goals:['כלל הצוות מוסמך על אלפא, אורין ברמת היחידה','קידום הסמכות לקראת החוליות הייעודיות- מאטריס'],
+ grid:{'בוקר':['כושר 0','שיעורים עיוניים אלפא | אורין | מאטריס','מעשי אלפא | אורין | מאטריס','בוקר צוות | פרידה מטורצי','שיחת צוות | סכמ״ש'],
+  'צהריים':['כושר 0','שיעורים עיוניים אלפא | אורין | מאטריס','מעשי אלפא | אורין | מאטריס','אימון אמל״ח','ט״ט צוותי'],
+  'ערב':['סיכומים צוותיים','מבחן עיוני אלפא | אורין | מאטריס','מבחן מעשי אלפא | אורין | מאטריס','אימון רפמ״צ',null]},
+ note:'חותמה: לא קרה ולא גדירה נכונה ממופעי יחידה (כוננות).'},
+{id:'44',n:44,title:'עלי״ת אגמית',goals:['אימון ירי (לילה, יום, קרוב, רחוק) ✓','אימון IMI ✗','אימון תנ״ם תק״ר ✗','ניווטים, בניית עמדה ✗','הליכת משקלים ✗','תרגיל רטוב ✗'],
+ grid:{'בוקר':['חזרה מהבית','ירי יום - איפוסים | ילמ רמה','אימון ייעודי','ניווטים','שיחת צוות | סכמ״ש'],
+  'צהריים':['פתח״ש | תכני בטיחות','ירי מורכב טווח קצר','ירידה לשטח | אימון תנ״ם תק״ר','ניווטים | תרגיל רטוב','ט״ט צוותי'],
+  'ערב':['סיכומים צוותיים','ירי לילה','אימון בניית עמדה','ערב צוות','בית | כוננות']},
+ note:'חותמה: קרה חלקית לאור גורמים משפיעים שעלו באיחור בפלגה.'},
+{id:'45',n:45,title:'מרימים משקפת',goals:['התעסקות בבניית הצוות בצורה מושקעת','ערב צוות ופרידה הכי מושקע שיש מלוין ויצרגר','ביצוע כלל ההסמכות כשלב מקדים לשבוע חוליות ייעודיות','ט״ט וסיכום שבוע בצורה טובה'],
+ grid:{'בוקר':['הכנת סגל','סדנאות','?????','הסמכות מאטריס- בזלת, גרניט | אודם ונוספים- הכנות ציוד ייעודי','אודם- סיור דובדבן | בזלת- חשיפת דבורה | גרניט- אימון ייעודי'],
+  'צהריים':['הכנת סגל','סדנאות','פיזור בשעה 17:30 ?','הסמכות מאטריס- בזלת, גרניט | אודם ונוספים- הכנות ציוד ייעודי','אודם- דובדבן ויציאה | בזלת- סוף חשיפת דבורה, חזרה לשרגא, איפוס ציוד | בזלת- ט״ט ויציאה'],
+  'ערב':['הגעה מאוחרת לוחמים','ערב צוות- פרידה מלוין ויצ','נחיתה בשרגא | תיאום ציפיות הסמכת מאטריס | ישיבת תכנון קדימה','ערב פרידה- כלל הצוות','בית- ב״ה אם לא יהיה תקיפה']},
+ note:'חותמה: קרה בצורה טובה.'},
+{id:'46',n:46,title:'מבצעי',goals:['יצירת עצמאות ושיטתיות בעבודת דבור ✓','עטלף- ממסור | תקיפת עטלף סיב במקביל ✗','הנחות- חסימת צירים ✗ | הנחת מצלמה- בפלטפורמות- אלפא מוסרת ✓ | ממסור עטלף','מערכת AR באיבו ✓','מבצוע דבורה','חפיפה נבון בחוליית הגלבוע ✗','חפיפה של ברבש וגולומב בחוליית בזלת ✓','תיעוד עמדה מבצעית ✓','דיוק צ׳ק ליסטים תקיפה ✗','יצירת צ׳ק ליסט דבור ✓'],
+ grid:{'בוקר':['חזרה מהבית','מבצעי | הקמת עמדה','מבצעי','מבצעי','מבצעי'],'צהריים':['השלמות ציוד | קפ״קים משלימים','מבצעי','מבצעי','מבצעי','מבצעי'],'ערב':['כניסה לתמרון','מבצעי','מבצעי','מבצעי','מבצעי']},
+ note:'חותמות: הישגים- קרה בצורה חלקית. הלוז- קרה בצורה טובה. בשקופית לוז מבצעי כמעט כל הזמן, בלי ירי, מטווח או תרגיל.'},
+{id:'47a',n:47,title:'הקמת חוליות ייעודיות',goals:['בניית נוה״ק מלא למשימה ייעודית'],
+ grid:{'בוקר':['כושר 0','סיורי חוליות','נסיעה לאליקים | אימון אליקים','נסיעה לאליקים | אימון אליקים','נוה״ק חוליות | סיכום שבוע'],
+  'צהריים':['כושר 0','סיורי חוליות','אימון אליקים','אימון אליקים',null],
+  'ערב':['סיכומים','סיורי חוליות','חזרה לשרגא | סיכום יום','חזרה לשרגא | סיכום יום',null]},
+ note:'חותמה: קרה בצורה חלקית.'},
+{id:'47b',n:47,title:'הקמת גלבוע | ביקור מז״י',goals:['הקמה יעודית מלאה לחוליית גלבוע','אודם- הכנה זיוודים, מעטפת מז״י','בזלת- ביצוע אימון מרעול, ניסויים עם פלגת חרמון, מעטפת מז״י'],
+ grid:{'בוקר':['כושר 0','סיור גלבוע | אימון בזלת- מרעול | אודם- עבודה בשרגא','ריצה צוותית | גלבוע- אימון 150 | אודם בזלת- המודל השלם מז״י וניסויים','גלבוע- מודל למברגק. אודם בזלת- המודל השלם מז״י וניסויים','מירוץ האייל'],
+  'צהריים':['כושר 0','סיור גלבוע | אימון בזלת- מרעול | אודם- עבודה בשרגא','גלבוע- אימון 150 | אודם בזלת- המודל השלם מז״י וניסויים','גלבוע- מודל למברגק. אודם בזלת- המודל השלם מז״י וניסויים','סגירת ציוד ומסדרים | יציאה לבית'],
+  'ערב':['סיכומים','סיור גלבוע | אימון בזלת- מרעול | אודם- עבודה בשרגא','לו״ז צוותי','סיכום שבוע צוותי | ט״ט צוותי',null]},
+ note:'חותמה: קרה בצורה חלקית מאוד (בזלת).'},
+{id:'48',n:48,title:'רגילה יחידתית',goals:[],grid:null,note:'בשקופית שבוע 48 אין פירוט: ההישגים והלוז לא נקראים בשקופית.'},
+{id:'49',n:49,title:'מופעים גנריים',goals:[],
+ grid:{'בוקר':['הגעה מהבית','עלייה לפלגה של צוות, לו״ז מודיעין','תרנגול | ריצה צוותית | לו״ז מודיעין | אימון בזלת','אודם- הטמעת תרגול + חוט להט, חברות חיצוניות מגיעות. בזלת- אימון ממסור דיגיטלי/פרומיק מגיעה. גלבוע- מודל ***** סטודיו מגיעים. אופ שיחת צוות','בר אור פלגתי | אופ שיחת צוות | סכמ״ש'],
+  'צהריים':['שיעורים עיוניים- תקשורת, ריצה צוותית','(המשך מהבוקר)','תרנגול | אימון בזלת + גלבוע בשרגא','(המשך מהבוקר)','ט״ט צוותי'],
+  'ערב':['אימון אגמי','(המשך מהבוקר)','תרנגול | ערב נחת',null,null],
+  'שחקני חוץ':['קורס תרנגול | בזלת- הטמעות בחוץ','קורס תרנגול | חונך בהקמה','קורס תרנגול | חונך בהקמה',null,null]},
+ logistics:{'נסיעות':[null,null,'הובלה חזור מקורס תרנגול','אודם: שרגא-גוליס, גוליס-שרגא. בזלת: שרגא-111, 111-שרגא',null],
+  'שטח אימון':[null,null,null,'בזלת: גוליס, 111. גלבוע: חצרות יסף',null],
+  'אוכל':[null,null,null,'גוליס: תיאום. 111: משיכה. חצרות: שרגא',null]},
+ note:'הכותרת בשקופית: מופעים גנריים פר שבוע- שבועיים.'},
+{id:'50',n:50,title:'',goals:['פתח״ש | סכמ״ש','שיחת צוות','אימון רפמ״צ','אימון ניסויים אמל״ח'],
+ grid:{'בוקר':['בוקר צוות','תרנגול | בוקר פלגה','תרנגול | ריצה צוותית | לו״ז מודיעין | ','אודם- אימון חוט להט | בזלת- אימון ממסור פרומיק | גלבוע- מודל סטודיו | אימון אמל״ח | אימון רפמ״צ','בר אור פלגתי | שיחת צוות | סכמ״ש'],
+  'צהריים':['תרנגול | אימון ייעודי בשרגא','(המשך מהבוקר): לו״ז מודיעין','תרנגול',null,'ט״ט צוותי'],
+  'ערב':['תרנגול | אימון אגמי',null,'תרנגול',null,null]},
+ note:'בשקופית מופיעים מופעים גנריים לשבוע (פתח״ש, שיחת צוות, אימון רפמ״צ, אימון ניסויים אמל״ח). השורה המפורטת בשקופית לא נקראת במלואה.'},
+{id:'51',n:51,title:'',edit:true,goals:['','',''],
+ grid:{'בוקר':['','','','',''],'צהריים':['','','','',''],'ערב':['','','','',''],'שחקני חוץ':['','','','','']},
+ logistics:{'נסיעות':['','','','',''],'שטח אימון':['','','','',''],'אוכל':['','','','','']},
+ note:''},
+{id:'52',n:52,title:'',edit:true,goals:['','',''],grid:{'בוקר':['','','','',''],'צהריים':['','','','',''],'ערב':['','','','',''],'שחקני חוץ':['','','','','']},logistics:{'נסיעות':['','','','',''],'שטח אימון':['','','','',''],'אוכל':['','','','','']},note:''},
+{id:'53',n:53,title:'',edit:true,goals:['','',''],grid:{'בוקר':['','','','',''],'צהריים':['','','','',''],'ערב':['','','','',''],'שחקני חוץ':['','','','','']},logistics:{'נסיעות':['','','','',''],'שטח אימון':['','','','',''],'אוכל':['','','','','']},note:''},
+{id:'1',n:1,title:'',edit:true,goals:['','',''],grid:{'בוקר':['','','','',''],'צהריים':['','','','',''],'ערב':['','','','',''],'שחקני חוץ':['','','','','']},logistics:{'נסיעות':['','','','',''],'שטח אימון':['','','','',''],'אוכל':['','','','','']},note:''},
+{id:'2',n:2,title:'',edit:true,goals:['','',''],grid:{'בוקר':['','','','',''],'צהריים':['','','','',''],'ערב':['','','','',''],'שחקני חוץ':['','','','','']},logistics:{'נסיעות':['','','','',''],'שטח אימון':['','','','',''],'אוכל':['','','','','']},note:''},
+{id:'3',n:3,title:'',edit:true,goals:['','',''],grid:{'בוקר':['','','','',''],'צהריים':['','','','',''],'ערב':['','','','',''],'שחקני חוץ':['','','','','']},logistics:{'נסיעות':['','','','',''],'שטח אימון':['','','','',''],'אוכל':['','','','','']},note:''},
+{id:'4',n:4,title:'',edit:true,goals:['','',''],grid:{'בוקר':['','','','',''],'צהריים':['','','','',''],'ערב':['','','','',''],'שחקני חוץ':['','','','','']},logistics:{'נסיעות':['','','','',''],'שטח אימון':['','','','',''],'אוכל':['','','','','']},note:''},
+{id:'5',n:5,title:'',edit:true,goals:['','',''],grid:{'בוקר':['','','','',''],'צהריים':['','','','',''],'ערב':['','','','',''],'שחקני חוץ':['','','','','']},logistics:{'נסיעות':['','','','',''],'שטח אימון':['','','','',''],'אוכל':['','','','','']},note:''}
+];
+var TILE={
+'41':{topic:'נוה״ק',factors:'יום זיכרון -7.10',hr:'תחילת חפיפה קוכנר'},
+'42':{topic:'מבצעי',factors:'',hr:''},
+'43':{topic:'',factors:'מסדרי מפקד יחידה | ערב יחידה',hr:''},
+'44':{topic:'צוות אגמי',factors:'כונות | סוף מסלול, יום פלגה | כוננות',hr:'יציאה של טורצי לקורס נתיב'},
+'45':{topic:'מרימים משקפת | הסמכות',factors:'?',hr:'זיכויים לוין'},
+'46':{topic:'מבצעי',factors:'חל״ז תרפ״לים',hr:''},
+'47a':{topic:'חוליות ייעודיות | הקמת חוליית גלבוע',factors:'????? | ביקור מז״י',hr:'תחילת הקמה | זיכויים ויצברג'},
+'47b':{topic:'הקמת חוליית גלבוע',factors:'ביקור מז״י',hr:''},
+'48':{topic:'רגילה יחידתית',factors:'????',hr:'הקמה'},
+'49':{topic:'הקמת חוליית אודם',factors:'חתונה ישכרוב | מבצעי',hr:'חונכים הקמה'},
+'50':{topic:'הקמת חוליית אודם',factors:'מבצעי',hr:'חונכים הקמה'},
+'51':{topic:'',factors:'',hr:''},
+'52':{topic:'מסכם הקמה צוותי',factors:'?????',hr:'חונכים | אביב, ביוין טס בסופ״ש'},
+'53':{topic:'קבלת חוליית אוג',factors:'',hr:'תחילת חפיפה קוכנר'}
+};
+var TILEDATA={};
+function tileOf(id){var b=TILE[id]||{topic:'',factors:'',hr:''};var d=TILEDATA[id]||{};return {topic:(d.topic!==undefined?d.topic:b.topic),factors:(d.factors!==undefined?d.factors:b.factors),hr:(d.hr!==undefined?d.hr:b.hr)}}
+var PAGES=[
+{name:'אוק-דצמבר',ids:['41','42','43','44','45','46','47a','48','49','50','51','52']},
+{name:'ינואר',ids:['53','1','2','3','4','5']}
+];
+var EXTRAS=[
+{h:'עמוד 1 | גאנט צוות 33',note:'נוב-ינואר 26 | 27. תאריך עידכון 17.11.26.'},
+{h:'תהליך בניית הגאנט',blocks:[{items:['כתיבת נושאי עיסוק | פירוק להישגים נדרשים','חלוקה לתתי נושאים','פירוק להישגים נדרשים','גזירת גורמים משפיעים רמ״מ','????']}]},
+{h:'הנחות מוצא',blocks:[{items:['בצוות ישנם שניי כח אדם משמעותיים שדורשים תכנון מקדים. המבנה וארגון של הצוות דורש רענון לאור לקחים של התמרון האחרון וחשיבה קדימה על ייעודי הצוות גם ללא תמרון.','אימוני הצוות צריכים להתאים לו באופן ספיציפי, אימונים יחידתיים אשר אינם מותאמים לא משפרים את הצוות.','יש צורך לאמן את הצוות בראי המבנה וארגון החדש- אופן פיתוח מאפשר מאוד.','לצוות יש צורך בהעלאת כשירות אגמית באופן רחב בתצורה צוותית לאור זה שהצוות לא במבנה וארגון הפלגתי.','ישנו הרבה ידע שנצבר שישנו צורך למסד ולכתוב | ישנו צורך בצימידות עם האמל״ח במבצוע של אמצעים חדשים, ובפיתוח פיצרים רבים כלקחי המלחמה.']}]},
+{h:'נושאי עיסוק גאנט 33',blocks:[{items:['כח אדם | מבנה וארגון','כשירות','ידע ולקחי המלחמה | אמל״ח']}]},
+{h:'כח אדם | מבנה וארגון',blocks:[
+ {h:'תכנון חילופי כח אדם',items:['התחשבות בהסמכות של עוזבים','תכנון זמן חפיפה למחליפים','הכנת מתנות וערבי פרידה']},
+ {h:'הטמעת מבנה וארגון',items:['גיבוש המבנה לקרב בדגש על דיוק ייעוד לחוליות, הזנת החוליות','אישור המבנה העדכני','הצגת המבנה וארגון לצוות','ביצוע שבוע הקמות חוליות ייעודיות איכותי','שימור עבודות בחוליות']},
+ {h:'הקמת רחפנים',items:['ביצוע חשיבה משותפת על עידכון התכנים בהקמה- עבודה מול מחשב, הטסה ממתארים מורכבים, מסכם איתני','שליחת 2 לוחמים לחניכת הקמה','ביצוע מסכם איתני אשר הצוות שותף בו בצורה מלאה עם טקס סיום קרבי']},
+ {h:'יישור קו הסמכות',items:['ביצוע הסמכות בבית יחידה על אלפא, אורין','הוצאת כלל הצוות להסמכת אלפא, בומרנג']},
+ {h:'מיסוד מודל קבע',items:['גיבוש מודל קבע בהתאם לעמט קומנדו, בהשוואה ולמידה מיחידות מקבילות','אישור המודל עם רמ״מ']},
+ {h:'חיזוק מורל הצוות',items:['שבוע פיתוח צוות בסגנון מרימים משקפת','ביצוע שיחת צוות כל שבוע','ביצוע ערב או בוקר צוות פעם בשבועיים','ריצה צוותית לפחות פעם בשבוע']}
+ ],note:'נגזרות עם תאריכים (שקופית הנגזרות): הוצאת הסמכות בש.45; אישור המודל עם רמ״מ ש.41- פ.ע ישכרוב; הצגת המבנה לצוות ש.41; ביצוע שבועיים הקמות חוליות ייעודיות ש.45-46; שליחת 2 לוחמים לחניכה ש.47-52; ביצוע מסכם איתני עם סיום קרבי ש.52; שבוע פיתוח צוות ש.47; הסמכות ביחידה על אלפא, אורין ש.43; קידום לחוליות הייעודיות- מאטריס.'},
+{h:'כשירויות',blocks:[
+ {h:'העלאת כשירות ייעודית בסיסית',items:['ביצוע שבוע אימון ייעודי בתחומי הבסיס- זט״ר, הנחתות','ייצוב מנגנון כשירויות צוות']},
+ {h:'העלאת כשירות אגמית',items:['ביצוע שבוע אימון אגמי מלא המתמקד בירי (לילה, יום, קרוב, רחוק), תנ״ם תק״ר, תרגיל רטוב, בניית עמדה והליכת משקלים','ביצוע אימון רמפ״צ פעם בשבועיים']}
+ ],note:'נגזרות: אימון ייעודי בתחומי הבסיס ש.46; ייצוב מנגנון כשירויות צוותי שבועי; שבוע אגמי מלא ש.44; רמפ״צ פעם בשבועיים.'},
+{h:'ידע ולקחי המלחמה | אמל״ח',blocks:[
+ {h:'שימור ידע',items:['הרחבת תחקירי סגירת מעגל עם תכנים משלימים','כתיבת קרן האייל','הקצאת נגדים לכתיבת פרויקט קרן האייל- ביוין ויצברג']},
+ {h:'קידום והטמעת פתוחים ייעודיים',items:['קידום אמצעים למבצוע','ביצוע אימון ניסויים פעם בשבועיים בשרגא','ישיבת זיוד בהתאם ללקחי התמרון','סגירת פתוחים שהיו חסרים בתמרון- אמנ״ח באוויר, סיום פיתוח אוהל הטסה']}
+ ],note:'נגזרות: הקצאת נגדים לקרן האייל ש.43-41; ישיבת זיוד ש.41; אימון ניסויים פעם בשבועיים בשרגא.'},
+{h:'',blocks:[
+ {h:'כח אדם | מבנה וארגון',items:['תכנון חילופי כח אדם- פער בחובש ממרץ הקרוב','הסמכות- יישור קו הסמכות בסיס- אלפא, אורין, בומרנג, מאטריס, יעודיות- פינק ליידי, מתעד','הטמעת מבנה וארגון- בניית מבנה ארגון תקני הזנה | ביצוע הקמת חוליות ייעודיות','קבע- מיסוד והטמעת מודל קבע צוותי','הקמה- שליחת לוחמים לחניכה, ביצוע מסכם איתני משמעותי']},
+ {h:'כשירות',items:['שבוע אימון ייעודי בסיסי','ייצוב מנגנון כשירויות צוות','ביצוע אימונים אגמיים- תנ״ם תק״ר, תרגיל רטוב, ניווטים, בניית עמדה והליכת משקלים']},
+ {h:'ידע ואמל״ח',items:['כתיבת קרן האייל','הקצאת נגדים לכתיבת פרויקט קרן האייל- ביוין ויצברג','ישיבת זיוד בהתאם ללקחי התמרון','סגירת פתוחים שהיו חסרים בתמרון- אמנ״ח באוויר, סיום פיתוח אוהל הטסה']}
+ ]},
+{h:'פערי הסמכות חוליות ייעודיות צוות 33',table:{cols:['','אודם','בזלת','גרניט'],rows:[
+ ['שלישותי','אווטא-1\nפינק ליידי-1\nחמשוש-1\nעטלפון-1','אלפא-2\nפינק ליידי-2','ללא'],
+ ['פנים יחידתי','ינשוף-1','מאטריס-3\nדבור-2','מאטריס-2\nלאמברגק-2'],
+ ['נוספים','ללא','ללא','טכנולוג קמ***ה-2']]}},
+{h:'סיורים יום ב',table:{cols:['','אודם','בזלת','גרניט'],rows:[
+ ['יחידה | חברה','ים״מ | יהל״ים','מרעול | 81','גדס״ם + סטודיו'],
+ ['מיקום בארץ','לטרון | גולים','אוגדת איו״ש','גלילות'],
+ ['איש קשר פנים | חוץ','צפריר |','ברק |','קפלן + ביוין |'],
+ ['סוג הובלה','טווואנה','מיניבוס','מיניבוס']]}},
+{h:'שבוע גנרי מימוש השגים נדרשים',blocks:[{h:'מופעים גנריים פר שבוע- שבועיים',items:['פתח״ש | סכמ״ש','שיחת צוות','אימון רפמ״צ','אימון ניסויים אמל״ח']}],
+ grid:{'בוקר':['הגעה מהבית',null,null,'ריצה צוותית | בוקר צוות','שיחת צוות | סכמ״ש'],'צהריים':['פתח״ש | סכמ״ש',null,null,'אימון אמל״ח | אימון רפמ״צ','ט״ט צוותי'],'ערב':[null,null,null,null,null]}}
+];
+
+function mkEl(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!==null)e.textContent=x;return e}
+function table(grid,labels,edit){
+ var wrap=mkEl('div','sc-wrap');var t=mkEl('table');
+ var hr=mkEl('tr');hr.appendChild(mkEl('th'));DAYS.forEach(function(d){hr.appendChild(mkEl('th','',d))});t.appendChild(hr);
+ labels.forEach(function(lab){
+  var tr=mkEl('tr');tr.appendChild(mkEl('td','sc-label',lab));
+  for(var i=0;i<5;i++){var c=(grid[lab]||[])[i];var td=mkEl('td');
+   if(edit){td.contentEditable='true';td.setAttribute('data-k',edit+'|'+lab+'|'+i);td.textContent=(c==null?'':c)}
+   else if(c===null||c===undefined){td.className='sc-em';td.textContent='—'}else{td.textContent=c}
+   tr.appendChild(td)}
+  t.appendChild(tr)});
+ wrap.appendChild(t);return wrap;
+}
+function plainTable(cols,rows){
+ var wrap=mkEl('div','sc-wrap');var t=mkEl('table');
+ var hr=mkEl('tr');cols.forEach(function(c){hr.appendChild(mkEl('th','',c))});t.appendChild(hr);
+ rows.forEach(function(r){var tr=mkEl('tr');r.forEach(function(c,i){var td=mkEl('td',i===0?'sc-label':'',c);tr.appendChild(td)});t.appendChild(tr)});
+ wrap.appendChild(t);return wrap;
+}
+function weekLabel(w){return 'שבוע '+w.n+(w.title?' · '+w.title:'')}
+
+
+function renderSecOne(s){
+ var _=[s];
+ _.forEach(function(s){
+  if(s.h)app.appendChild(mkEl('h2','',s.h));
+  if(s.note)app.appendChild(mkEl('div','sc-note',s.note));
+  if(s.gaps&&s.blocks){s.blocks.forEach(function(b,bi){if(b.h)app.appendChild(mkEl('h3','',b.h));(b.items||[]).forEach(function(g,ii){app.appendChild(gapRow(g,s.k+'|'+bi+'|'+ii))})})}
+  else if(s.blocks)s.blocks.forEach(function(b){
+   if(b.h)app.appendChild(mkEl('h3','',b.h));
+   if(b.items){var ul=mkEl('ul');b.items.forEach(function(g){ul.appendChild(mkEl('li','',g))});app.appendChild(ul)}
+  });
+  if(s.grid)app.appendChild(table(s.grid,Object.keys(s.grid)));
+  if(s.table)app.appendChild(plainTable(s.table.cols,s.table.rows));
+ });
+}
+var TREE=[
+{name:'מבנה הגאנט',kids:[
+ {name:'תהליך בניית הגאנט',secs:[EXTRAS[0],EXTRAS[1]]},
+ {name:'הנחות מוצא',secs:[EXTRAS[2]]},
+ {name:'נושאי עיסוק',secs:[EXTRAS[3]]},
+ {name:'שבוע גנרי',secs:[EXTRAS[10]]}
+]},
+{name:'מיפוי פערים',kids:[
+ {name:'מיפוי אוקטובר',kids:[
+  {name:'כח אדם',secs:[{k:'oct-hr',gaps:true,blocks:EXTRAS[4].blocks,note:EXTRAS[4].note}]},
+  {name:'כשירות',secs:[{k:'oct-sh',gaps:true,blocks:EXTRAS[5].blocks,note:EXTRAS[5].note}]},
+  {name:'ידע ואמל״ח',secs:[{k:'oct-kn',gaps:true,blocks:EXTRAS[6].blocks,note:EXTRAS[6].note}]}
+ ]},
+ {name:'מיפוי נובמבר',kids:[
+  {name:'כח אדם',secs:[{k:'nov-hr',gaps:true,blocks:[EXTRAS[7].blocks[0]]}]},
+  {name:'כשירות',secs:[{k:'nov-sh',gaps:true,blocks:[EXTRAS[7].blocks[1]]}]},
+  {name:'ידע ואמל״ח',secs:[{k:'nov-kn',gaps:true,blocks:[EXTRAS[7].blocks[2]]}]}
+ ]},
+]}
+];
+var ROOT=[{name:'שבועות',weeks:true},{name:'מבנה הגאנט ומיפוי פערים',kids:TREE}];
+var LASTVALS={};
+var DB=null;
+function gapRow(txt,key){
+ var r=mkEl('div','sc-gap');
+ r.appendChild(mkEl('div','sc-gtxt',txt));
+ r.appendChild(mkEl('div','sc-garr','←'));
+ var sol=mkEl('div','sc-sol');sol.contentEditable='true';sol.setAttribute('data-k',key);sol.setAttribute('data-ph','גילום בגאנט');
+ r.appendChild(sol);
+ return r;
+}
+function applyVals(v){
+ if(v)LASTVALS=v;
+ document.querySelectorAll('[data-k]').forEach(function(el){
+  if(document.activeElement===el)return;
+  el.textContent=LASTVALS[el.getAttribute('data-k')]||'';
+ });
+}
+function saveVals(){
+ if(!DB)return;
+ var v=Object.assign({},LASTVALS);
+ document.querySelectorAll('[data-k]').forEach(function(el){v[el.getAttribute('data-k')]=el.textContent});
+ LASTVALS=v;
+ try{DB.doc('fills/all').set({vals:v})}catch(e){}
+}
+app.addEventListener('focusout',function(e){
+ saveView();
+});
+function initDb(){
+ try{
+  if(window.claude&&claude.use){
+   claude.use('db').then(function(d){
+    if(!d){setSt('האחסון לא זמין: השינויים לא יישמרו');return}
+    DB=d;
+    d.doc('fills/all').onSnapshot(function(s){
+     var data=s&&s.exists?s.data():null;
+     applyVals((data&&data.vals)||{});VIEWS=(data&&data.views)||{};TILEDATA=(data&&data.tiles)||{};if(!app.contains(document.activeElement))route();
+    });
+   }).catch(function(){});
+  }
+ }catch(e){}
+}
+function nodeAt(path){var list=ROOT,node=null;for(var i=0;i<path.length;i++){node=null;for(var j=0;j<list.length;j++){if(list[j].name===path[i]){node=list[j];break}}if(!node)return null;list=node.kids||[]}return node}
+function bigTiles(list,base){var g=mkEl('div','sc-bigs');list.forEach(function(n){var b=mkEl('button','sc-big',n.name);b.onclick=(function(p){return function(){go(p)}})(base.concat([n.name]));g.appendChild(b)});app.appendChild(g)}
+function viewWeeks(page){
+ var P=PAGES[page-1]||PAGES[0];
+ var list=P.ids.map(function(id){var f=null;WEEKS.forEach(function(x){if(x.id===id)f=x});return f}).filter(Boolean);
+ var pager=mkEl('div','sc-pager');
+ PAGES.forEach(function(pg,i){var a=mkEl('button',i+1===page?'sc-pg sc-on':'sc-pg',pg.name);a.onclick=(function(q){return function(){go(q)}})(i===0?['שבועות']:['שבועות','p'+(i+1)]);pager.appendChild(a)});
+ app.appendChild(pager);
+ var grid=mkEl('div','sc-weeks');
+ list.forEach(function(w){var tl=tileOf(w.id);var a=mkEl('button','sc-wk');a.onclick=(function(q){return function(){go(['שבועות','w'+q])}})(w.id);a.appendChild(mkEl('div','sc-t-n','שבוע '+w.n));if(tl.topic||w.title)a.appendChild(mkEl('div','sc-t-t',tl.topic||w.title));if(tl.factors)a.appendChild(mkEl('div','sc-t-f',tl.factors));if(tl.hr)a.appendChild(mkEl('div','sc-t-h',tl.hr));grid.appendChild(a)});
+ app.appendChild(grid);
+}
+function tileLine(cls,label,f,val){var d=mkEl('div',cls);d.appendChild(document.createTextNode(label));var sp=document.createElement('span');sp.setAttribute('data-f',f);sp.textContent=val||'';d.appendChild(sp);return d}
+var GEN={goals:['פתח״ש | סכמ״ש','שיחת צוות','אימון רפמ״צ','אימון ניסויים אמל״ח'],grid:EXTRAS[10].grid};
+window.GEN_GRID=EXTRAS[10].grid;
+function viewWeek(id){
+ var w=null;WEEKS.forEach(function(x){if(x.id===id)w=x});
+ if(!w){app.appendChild(mkEl('div','sc-note','שבוע לא נמצא.'));return}
+ if(w.edit&&!w.goals.some(function(g){return g})&&!(w.grid&&Object.keys(w.grid).length&&w.grid['בוקר'].some(function(c){return c}))){w=Object.assign({},w,{goals:GEN.goals,grid:GEN.grid})}
+ var tl=tileOf(w.id);
+ var tile=mkEl('div','sc-tile');
+ tile.appendChild(mkEl('div','sc-t-n','שבוע '+w.n));
+ tile.setAttribute('data-wid',w.id);tile.appendChild(tileLine('sc-t-t','נושא השבוע: ','topic',tl.topic||w.title));
+ tile.appendChild(tileLine('sc-t-f','גורמים משפיעים: ','factors',tl.factors));
+ tile.appendChild(tileLine('sc-t-h','עניינים של כח אדם: ','hr',tl.hr));
+ app.appendChild(tile);
+ if(w.goals&&w.goals.length){app.appendChild(mkEl('h3','','הישגים נדרשים'));var ul=mkEl('ul');w.goals.forEach(function(g,gi){var li=mkEl('li','',g);if(w.edit){li.contentEditable='true';li.setAttribute('data-k',w.id+'|goal|'+gi)}ul.appendChild(li)});app.appendChild(ul)}
+ if(w.grid){app.appendChild(mkEl('h3','','לוז יומי'));app.appendChild(table(w.grid,Object.keys(w.grid),w.edit?w.id+'|g':''))}
+ if(w.logistics){app.appendChild(mkEl('h3','','דרישות לוגיסטיות'));app.appendChild(table(w.logistics,Object.keys(w.logistics),w.edit?w.id+'|l':''))}
+ if(!w.grid&&!w.logistics&&!(w.goals&&w.goals.length))app.appendChild(mkEl('div','sc-note','אין פירוט לשבוע זה בגאנט.'));
+ if(w.note)app.appendChild(mkEl('div','sc-note',w.note));
+}
+function routeRender(){
+ app.textContent='';navRender();DETAIL=false;
+ var top=PATH[0];
+ if(!PATH.length){TTL.textContent='גאנט';bigTiles(ROOT,[])}
+ else if(top==='שבועות'){var sub=PATH[1]||'';TTL.textContent='שבועות';if(sub.charAt(0)==='w'){DETAIL=true;TTL.textContent='';viewWeek(sub.slice(1));if(sub==='w47a')viewWeek('47b')}else{viewWeeks(sub==='p2'?2:1)}}
+ else{var node=nodeAt(PATH);if(!node){PATH=[];routeRender();return}TTL.textContent=node.name;if(node.secs){DETAIL=true;node.secs.forEach(renderSecOne)}else if(node.kids){bigTiles(node.kids,PATH)}}
+ applyEdit();
+ if(DETAIL)restoreView();
+}
+function route(){routeRender();}
+route();
+initDb();
+}
+
+initSchedules(document.getElementById('sc'));
+counts();route();
+</script>
+</body>
+</html>
